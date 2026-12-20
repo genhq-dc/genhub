@@ -1,0 +1,1084 @@
+GENHUB — VOLLEYBALL LEGENDS
+Discord: https://discord.gg/q7snN4BJA
+Website: https://genhq-dce.github.io/GenHubKey/
+
+—I]
+
+local Players = game:GetService("Players")
+
+local UIS = game: GetService("UserlnputService")
+localRunSve = game:GetService("RunService")
+local Workspace = game: GetService(""Workspace")
+
+local TPS = game: GetService("TeleportService")
+local VU = game: GetService("VirtualUser")
+
+local Stats = game:GetService("Stats")
+
+local NetSet = game:GetService("NetworkSettings")
+local LP = Players.LocalPlayer
+
+local Cam = Workspace.CurrentCamera
+
+localSECRET ="GENHUB_VB_2024 x7k9m"
+
+local MASTER_KEY = "GENHUB-ONTOP"
+
+localLETTERS ="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+local DIGITS ="0123456789"
+
+local KICK = "Make sure u using key from https://discord.gg/q7snN4BJA"
+local KEYFILE ="genhub_key.txt"
+
+local DISCORD ="https://discord.gg/q7snN4BJA"
+
+local WEBSITE = "https://genhq-dc.github.io/GenHubKey/"
+
+local function djb2(s)
+local h = 5381
+fori=1,#s do
+h = (h * 33 + string. byte(s, i)) % 4294967296
+end
+return h
+end
+
+local function pick(alphabet, seed, pos)
+
+local h = djb2(seed ..":".. pos)
+
+return string.sub(alphabet, (h % #alphabet) + 1, (h % #alphabet) + 1)
+end
+
+local function generateKey(username)
+
+local seed = string.lower(username) .. "|" .. SECRET
+
+local p1, p2, p3 = qh, th,
+
+fori=1, 9 do p1[i] = pick(LETTERS, seed, "a" .. i) end
+
+fori = 1, 4 do p2[i] = pick(LETTERS, seed, "b" .. i) end
+
+fori=1, 4 do p3[i] = pick(DIGITS, seed, "c" .. i) end
+
+return table.concat(p1) .."-".. table.concat(p2) .. table.concat(p3)
+end
+
+local function MAIN()
+local Rayfield = loadstring(game:HttpGet(‘https://sirius. menu/rayfield’'))()
+local CFG = {
+
+hitboxEnabled=true, playerHitboxSize=12, ballHitboxSize=18, hitboxTransparency=0.65,
+hitboxColor=Color3.fromRGB(0,255, 120), updatelnterval=0.05,
+autoSpike=true, spikeRange=18, spikeVerticalMin=1, spikeVerticalMax=9,
+spikeAimMode="Camera",
+
+autoBump=false, autoServe=false, autoJump=false, powerMod=1.0,
+
+silentSpike=false, silentSpikeRange=22,
+
+autoCorner=false, autoCornerSide="Random", autoCornerPower=1.0,
+
+kisukiDive=false, kisukiRange=30, kisukiSpeed=120,
+
+ballMagnet=true, magnetPull=0.35, ballPredict=true, ballESP=true,
+
+speedEnabled=true, speedMult=1.45, jumpEnabled=true, jumpMult=1.35,
+
+playerESP=true, silentAim=false, fakePing=false, fakePingValue=42,
+
+desyncEnabled=false, desyncProfile="Medium", senderRate=8, incomingLagMs=400,
+
+bandwidthCap=0, hardBlock=false, keepAlive=true, lagSwitchKey="E",
+
+lagSwitchHeld=false, lagSwitchMs=1000,
+
+autoJoin=false, antiAfk=true,
+
+}
+
+local function setFF(n,v)
+if type(setfflag)=="function" and pcall(setfflag,n,tostring(v)) then return true end
+if type(settings)=="function" then return pcall(function() settings():SetValue(n,v) end) end
+return false
+end
+local function setLag(s)
+if pcall(function() NetSet.IncomingReplicationLag=s end) then return true end
+return pcall(function() settings(). Network.IncomingReplicationLag=s end)
+end
+
+local PROFILES = {
+["Off'] ={128,0, 0, false},
+["Mild"] = {30, 150, 0, false},
+["Medium"] ={8, 400, 0, _ false},
+["Severe"] ={1, 1000, 0, false},
+["Invisible"] = {-30, 500, 0, false},
+["Lag Switch"] ={1, 1000, 0, false},
+["Hard Block"] = {-30, 1000, 1, _ true},
+
+}
+
+local function applyDesync(name)
+local p = PROFILES[name] or PROFILES["Medium"]
+CFG.senderRate, CFG.incomingLagMs, CFG.bandwidthCap, CFG.hardBlock = p[1], p[2], p[3],
+p[4]
+setFF("DFIntS2PhysicsSenderRate", p[1])
+setLag(p[2]/1000)
+setFF("DFIntPhysicsSenderMaxBandwidthBps", p[3]>0 and p[3] or 38760)
+setFF("DFIntDataSenderRate", p[4] and -1 or 1)
+setFF("DFFlagDebugDisableTimeoutDisconnect", CFG.keepAlive)
+setFF("DFIntMaxMissedWorldStepsRemembered", 1000)
+end
+
+local function revertDesync()
+setFF("DFIntS2PhysicsSenderRate", 128)
+setLag(0)
+setFF("DFIntPhysicsSenderMaxBandwidthBps", 38760)
+setFF("DFIntDataSenderRate", 1)
+setFF ("DF IntMaxMissedWorldStepsRemembered", 1)
+end
+
+local function pushManual()
+setFF("DFIntS2PhysicsSenderRate", CFG.senderRate)
+setLag(CFG.incomingLagMs/1000)
+setFF("DFIntPhysicsSenderMaxBandwidthBps", CFG.bandwidthCap>0 and CFG.bandwidthCap
+or 38760)
+setFF("DFIntDataSenderRate", CFG.hardBlock and -1 or 1)
+setFF("DFFlagDebugDisableTimeoutDisconnect", CFG.keepAlive)
+end
+
+local function getBall()
+for _,o in ipairs(Workspace: GetDescendants()) do
+if o:IsA("BasePart') then
+local n = o.Name:lower()
+if n=="ball" or n=="volleyball" or n:find("volley") then return o end
+end
+end
+end
+local function getHRP(plr)
+local c = plr.Character; return c and c:FindFirstChild("HumanoidRootPart")
+end
+local function getHum(plr)
+local c = plr.Character; return c and c:FindFirstChildOfClass("Humanoid")
+end
+
+local pHB, bHB, lastUpd = nil, nil, 0
+
+local function destroyHB()
+if pHB then pHB:Destroy(); pHB=nil end
+if bHB then bHB:Destroy(); bHB=nil end
+end
+
+local function buildHB()
+destroyHB()
+if not CFG. hitboxEnabled then return end
+local hrp = getHRP(LP); if not hrp then return end
+pHB = Instance.new("Part")
+pHB.Shape = Enum.PartType.Ball
+pHB. Size = Vector3.new(CFG.playerHitboxSize, CFG. playerHitboxSize, CFG. playerHitboxSize)*2
+pHB. Transparency = CFG. hitboxTransparency
+pHB.CanCollide = false; pHB.CanTouch = true; pHB.CanQuery = true
+pHB.Massless = true; pHB.Anchored = true
+pHB.Color = CFG. hitboxColor; pHB.Material = Enum.Material.Neon
+pHB.Parent = Workspace; pHB.CFrame = hrp.CFrame
+local ball = getBall()
+if ball then
+bHB = Instance.new("Part")
+bHB.Shape = Enum.PartType. Ball
+bHB.Size = Vector3.new(CFG. ballHitboxSize, CFG. ballHitboxSize, CFG. ballHitboxSize)*1.5
+bHB.Transparency = CFG hitboxTransparency
+bHB.CanCollide = false; bHB.CanTouch = true; bHB.CanQuery = true
+bHB.Massless = true; bHB.Anchored = true
+bHB.Color = CFG. hitboxColor; bHB.Material = Enum.Material. Neon
+bHB.Parent = Workspace; bHB.CFrame = ball.CFrame
+end
+end
+
+local espData = {}
+local ballESPGui
+local function mkPlayerESP(plr)
+local hrp = getHRP(pir); if not hrp then return end
+local box = Instance. new("BoxHandleAdornment")
+box.Adornee = hrp; box.AlwaysOnTop = true; box.ZIndex = 5
+box.Size = Vector3.new(4,6,4); box.Color3 = Color3.fromRGB(255,60,60)
+box. Transparency = 0.55; box.Parent = hrp
+local bb = Instance. new("BillboardGui")
+bb.Adornee = hrp; bb.AlwaysOnTop = true
+bb. Size = UDim2.new(0,220,0,50); bb. StudsOffset = Vector3.new(0,3.5,0); bb.Parent = hrp
+local IbI = Instance.new('"TextLabel")
+Ib. BackgroundTransparency = 1; Ibl.Size = UDim2.new(1,0,1,0)
+lb|.Font = Enum.Font.SourceSansBold; Ibl. TextSize = 16
+Ibl. TextColor3 = Color3.fromRGB(255,255,255); Ib]. TextStrokeTransparency = 0
+Ibl. Text = plr.Name; Ibl.Parent = bb
+espData[plr] = {box=box, bb=bb, IbI=Ibl}
+end
+
+local function updPlayerESP()
+if CFG. playerESP then
+for _,p in ipairs(Players:GetPlayers()) do
+if p~=LP and not espData[p] and getHRP(p) then mkPlayerESP(p) end
+end
+end
+for p,d in pairs(espData) do
+if not CFG. playerESP or not p.Character then
+peall(function() d.box:Destroy(); d.bb:Destroy() end)
+espDatal[p] = nil
+else
+local hrp = getHRP(p); local myH = getHRP(LP)
+if hrp then
+d.box.Adornee = hrp; d.bb.Adornee = hrp
+local dist = myH and (hrp.Position-myH.Position).Magnitude or 0
+d.lbl. Text = string. format("%s | %dm", p.Name, math. floor(dist))
+end
+end
+end
+end
+
+local function updBallESP()
+local ball = getBall()
+if CFG. ballESP and ball then
+if not ballESPGui or ballESPGui.Adornee~=ball then
+if ballESPGui then ballESPGui:Destroy() end
+ballESPGui = Instance.new("BillboardGui")
+ballESPGui.Adornee = ball; ballESPGui.AlwaysOnTop = true
+ballESPGui.Size = UDim2.new(0,140,0,40); ballESPGui.StudsOffset = Vector3.new(0,2,0)
+ballESPGui.Parent = ball
+local tl = Instance.new("TextLabel")
+tl.BackgroundTransparency = 1; tl. Size = UDim2.new(1,0,1,0)
+tl.Font = Enum.Font.SourceSansBold; tl. TextSize = 14
+tl. TextColor3 = Color3.fromRGB(120,255, 120); tl. TextStrokeTransparency = 0
+tl Text = "BALL"; tl. Parent = ballESPGui
+end
+elseif ballESPGui and not CFG.ballESP then
+ballESPGui:Destroy(); ballESPGui = nil
+end
+end
+local trajFolder
+local function updTraj()
+local ball = getBall()
+if not CFG. ballPredict or not ball then
+if trajFolder then trajFolder:Destroy(); trajFolder=nil end
+return
+end
+if not trajFolder then
+trajFolder = Instance.new("Folder’); trajFolder.Name = "VB_Traj"
+trajFolder.Parent = Workspace
+end
+trajFolder:ClearAllChildren()
+local pO, v, g = ball.Position, ball. AssemblyLinearVelocity, Vector3.new(0,-workspace.Gravity,0)
+for i=1,80 do
+local t = i*0.07
+local p = pO + v*t + 0.5*g*t*t
+if p.Y<0 then break end
+local m = Instance.new("Part")
+m.Size = Vector3.new(0.3,0.3,0.3); m.Position = p
+m.Anchored = true; m.CanCollide = false
+m.Material = Enum.Material.Neon; m.Color = Color3. fromRGB(255,200,0)
+m. Transparency = 0.4; m.Parent = trajFolder
+end
+local Im = Instance.new("Part")
+Im.Shape = Enum.PartType.Cylinder, Im.Size = Vector3.new(0.2,6,6)
+Im.Position = Vector3.new(p0.X,0.1,p0.Z); Im.Orientation = Vector3.new(0,0,90)
+Im.Anchored = true; Im.CanCollide = false
+Im.Material = Enum.Material.Neon; Im.Color = Color3.fromRGB(255, 80,80)
+Im. Transparency = 0.5; Im.Parent = trajFolder
+end
+
+local function spikeDir(hrp, ball)
+if CFG. spikeAimMode=="Camera" then return Cam.CFrame.LookVector
+elseif CFG.spikeAimMode=="NetCross" then return (hrp.CFrame.LookVector + Vector3.new(0,-
+0.6,0)).Unit
+elseif CFG.spikeAimMode=="NearestPlayer" then
+local near, bd = nil, math.huge
+for _,p in ipairs(Players:GetPlayers()) do
+if p~=LP then
+local hp = getHRP(p)
+if hp then
+local d = (hp. Position-hrp.Position). Magnitude
+if d<bd then bd=d; near=hp end
+end
+end
+end
+if near then return (near.Position-ball.Position).Unit end
+end
+return hrp.CFrame.LookVector
+end
+
+local function autoSpike()
+local b, h = getBall(), getHRP(LP)
+if not b or not h then return end
+if (b.Position-h.Position).Magnitude > CFG.spikeRange then return end
+local Ip = h.CFrame:PointToObjectSpace(b.Position)
+if lp. Y<CFG.spikeVerticalMin or lp. Y>CFG.spikeVerticalMax then return end
+b.CFrame = CFrame.new(b.Position + spikeDir(h,b) * (6*CFG.powerMod))
+end
+
+local function silentSpike()
+
+local b, h = getBall(), getHRP(LP)
+
+if not b or not h then return end
+
+if (b.Position-h.Position). Magnitude > CFG silentSpikeRange then return end
+
+local d = spikeDir(h,b)
+
+b.CFrame = CFrame.new(b.Position + d*22)
+
+b.AssemblyLinearVelocity = d*(140*CFG.powerMod) + Vector3.new(0,-30,0)
+end
+
+local function autoBump()
+local b, h = getBall(), getHRP(LP)
+if not b or not h then return end
+if (b.Position-h.Position).Magnitude<14 then
+b.CFrame = CFrame.new(b.Position + (h.CFrame.LookVector + Vector3.new(0,0.8,0)).Unit * 3)
+end
+end
+
+local function autoServe()
+
+local b, h = getBall(), getHRP(LP)
+
+if not b or not h then return end
+
+if (b.Position-h.Position).Magnitude<8 then
+
+b.AssemblyLinearVelocity = h.CFrame.LookVector*(120*CFG.powerMod) +
+
+Vector3.new(0,25,0)
+
+end
+end
+
+local function autoJump()
+local hum, b, h = getHum(LP), getBall(), getHRP(LP)
+if not hum or not b or not h then return end
+if hum.FloorMaterial~=Enum.Material.Air and (b.Position-h.Position).Magnitude<16 then
+hum.Jump = true
+end
+end
+
+local function courtBounds()
+local c = Workspace:FindFirstChild("Court") or Workspace:FindFirstChild("CourtArea") or
+Workspace: FindFirstChild("Field")
+if c and c:lsA("BasePart") then return c.CFrame, c.Size end
+for _,d in ipairs(Workspace: GetDescendants()) do
+if d:IsA("BasePart') and d.Size.X>40 and d.Size.Z>20 and d.Position. Y<5 then
+return d.CFrame, d.Size
+end
+end
+end
+
+local function autoCorner()
+local b, h = getBall(), getHRP(LP)
+if not b or not h then return end
+if (b.Position-h.Position).Magnitude>10 then return end
+local cf, sz = courtBounds()
+local side = CFG.autoCornerSide
+if side=="Random" then side = math.random(1,2)==1 and "Left" or "Right" end
+local tp
+if cf and sz then
+local hx, hz = sz.X*0.42, sz.Z*0.42
+local Ih = cf:PointToObjectS pace(h.Position)
+local sZ = |h.Z<0 and 1 or -1
+local sX =0
+if side=="Left" then sX=-1 elseif side=="Right" then sX=1
+elseif side=="Short" then sX=0; sZ=sZ*0.4 end
+tp = cf: PointToWorldSpace(Vector3.new(sxX*hx,0,sZ*hz))
+else
+local f,r = h.CFrame.LookVector, h.CFrame.RightVector
+tp = h.Position + f*60 + r*((side=="Left" and -1 or 1)*25)
+end
+local d = (tp-b. Position). Unit
+b.CFrame = CFrame.new(b.Position)
+b.AssemblyLinearVelocity = d*(110*CFG.autoCornerPower) + Vector3.new(0,20,0)
+end
+
+local function kisukiDive()
+local h, b, hum = getHRP(LP), getBall(), getHum(LP)
+if not h or not b or not hum then return end
+if (b.Position-h.Position).Magnitude>CFG.kisukiRange then return end
+local pred = b.Position + b.AssemblyLinearVelocity*0.3
+local tgt = Vector3.new(pred.X, h.Position.Y, pred.Z)
+local dir = tgt - h.Position
+local flat = Vector3.new(dir.X,0,dir.Z)
+if flat. Magnitude<1 then return end
+local step = flat.Unit * math. min(flat. Magnitude, CFG. kisukiSpeed*0.05)
+local cf = h.CFrame
+h.CFrame = CFrame.new(h.Position + step) * (cf - cf.Position)
+if hum.FloorMaterial~=Enum.Material.Air then
+h.AssemblyLinearVelocity = Vector3.new(flat.X*4,-8, flat.Z*4)
+end
+end
+
+local pingHooked = false
+local function hookFakePing()
+if pingHooked or not CFG.fakePing then return end
+pceall(function()
+local item = Stats. Network.ServerStatsltem['Data Ping"]
+if not item or type(hookmetamethod)~="function" then return end
+local old
+old = hookmetamethod(game,"__namecall",newcclosure(function(self,...)
+if self==item then
+local m = getnamecallmethod()
+if m=="GetValue" then return CFG. fakePingValue
+elseif m=="GetValueString" then return tostring(CFG.fakePingValue).." ms" end
+
+end
+return old(self,...)
+end))
+pingHooked = true
+end)
+
+end
+
+RunSve.Heartbeat: Connect(function(dt)
+local h, b = getHRP(LP), getBall()
+lastUpd = lastUpd + dt
+if lastUpd>=CFG. updatelnterval then
+lastUpd = 0
+if CFG. hitboxEnabled and h then
+if pHB then
+pHB.CFrame = h.CFrame
+pHB. Size =
+Vector3.new(CFG.playerHitboxSize,CFG. playerHitboxSize,CFG. playerHitboxSize)*2
+pHB. Transparency = CFG. hitboxTransparency; pHB.Color = CFG. hitboxColor
+peall(function() pHB:SetNetworkOwner(LP) end)
+end
+if b and bHB then
+bHB.CFrame = b.CFrame
+bHB.Size =
+Vector3.new(CFG. ballHitboxSize, CFG. ballHitboxSize, CFG. ballHitboxSize)*1.5
+pceall(function() bHB:SetNetworkOwner(LP) end)
+end
+end
+end
+if CFG. ballMagnet and b and h and (b.Position-h. Position). Magnitude<60 then
+local tgt = h.CFrame.Position + Vector3.new(0,4,0)
+b.CFrame = CFrame.new(b.Position:Lerp(tgt, CFG.magnetPull*(dt*60)))
+end
+if CFG.autoSpike then autoSpike() end
+if CFG. silentSpike then silentSpike() end
+if CFG.autoBump then autoBump() end
+if CFG.autoServe then autoServe() end
+if CFG.autoJump then autoJump() end
+if CFG.autoCorner then autoCorner() end
+if CFG.kisukiDive then kisukiDive() end
+local hum = getHum(LP)
+if hum then
+if CFG.speedEnabled then hum.WalkSpeed = 16*CFG.speedMult end
+if CFG. jumpEnabled then hum.JumpPower = 50*CFG jumpMult end
+end
+updPlayerESP(); updBallESP(); updTraj()
+end)
+
+RunSve.RenderStepped:Connect(function()
+if CFG. silentAim then
+local b, h = getBall(), getHRP(LP)
+ifb and h then Cam.CFrame = CFrame.new(Cam.CFrame.Position, b.Position) end
+end
+end)
+
+LP. Idled:Connect(function()
+if CFG.antiAfk then
+VU:CaptureController(); VU:ClickButton2(Vector2.new())
+end
+end)
+
+task.spawn(function()
+while task.wait(3) do
+if CFG.autoJoin then
+for _,d in ipairs(Workspace:GetDescendants()) do
+if d:IsA("ProximityPrompt") and d.Enabled then
+local n = d.ActionText:lower()
+if n:find("play") or n:find("join") or n:find("match") then
+pcall(function() fireproximityprompt(d) end)
+break
+end
+end
+end
+end
+end
+end)
+
+local Window = Rayfield: CreateWindow({
+Name = "GENHUB — Volleyball Legends",
+LoadingTitle = "GENHUB", LoadingSubtitle = "Volleyball Legends",
+ConfigurationSaving = {Enabled=true, FolderName="GenhubVB", FileName="Config"},
+KeySystem = false,
+
+})
+
+local HT = Window: CreateTab("Hitbox", 4483362458)
+HT:CreateToggle({Name="Enable Hitboxes", CurrentValue=CFG. hitboxEnabled, Flag="HB",
+Callback=function(v) CFG.hitboxEnabled=v; if v then buildHB() else destroyHB() end end})
+HT:CreateSlider({Name="Player Hitbox Size", Range={4,40}, Increment=1, Suffix=" studs",
+CurrentValue=CFG. playerHitboxSize, Flag="PHB", Callback=function(v)
+CFG.playerHitboxSize=v end})
+HT:CreateSlider({Name="Ball Hitbox Size", Range={8,60}, Increment=1, Suffix=" studs",
+CurrentValue=CFG. ballHitboxSize, Flag="BHB", Callback=function(v) CFG. ballHitboxSize=v
+end})
+HT:CreateSlider({Name="Transparency", Range={0,1}, Increment=0.05,
+CurrentValue=CFG. hitboxTransparency, Flag="HBT", Callback=function(v)
+CFG.hitboxTransparency=v end})
+HT:CreateColorPicker({Name="Hitbox Color", Color=CFG.hitboxColor, Flag="HBC",
+Callback=function(c) CFG. hitboxColor=c end})
+HT:CreateButton({Name="Update Now", Callback=function()
+buildHB(); Rayfield: Notify({Title="Hitbox", Content="Rebuilt.", Duration=3}) end})
+
+local CT = Window:CreateTab("Combat", 4483362458)
+
+CT:.CreateToggle({Name="Auto Spike", CurrentValue=CFG.autoSpike, Flag="AS",
+Callback=function(v) CFG.autoSpike=v end})
+
+CT:.CreateSlider({Name="Spike Range", Range={5,50}, Increment=1, Suffix=" studs",
+CurrentValue=CFG.spikeRange, Flag="SR", Callback=function(v) CFG.spikeRange=v end})
+
+CT:.CreateSlider({Name="Vertical Min", Range={0,15}, Increment=1,
+CurrentValue=CFG. spikeVerticalMin, Flag="SMIN", Callback=function(v) CFG.spikeVerticalMin=v
+
+end})
+
+CT:.CreateSlider({Name="Vertical Max", Range={1,25}, Increment=1,
+CurrentValue=CFG. spikeVerticalMax, Flag="SMAX", Callback=function(v)
+
+CFG.spikeVerticalMax=v end})
+
+CT:CreateDropdown({Name="Spike Aim", Options={"Camera","NetCross","NearestPlayer'},
+CurrentOption={CFG.spikeAimMode}, Flag="SA", Callback=function(o) CFG.spikeAimMode=o[1]
+
+end})
+
+CT:CreateToggle({Name="Silent Spike", CurrentValue=CFG.silentSpike, Flag="SS",
+Callback=function(v) CFG.silentSpike=v end})
+
+CT:.CreateSlider({Name="Silent Spike Range", Range={8,40}, Increment=1, Suffix=" studs",
+CurrentValue=CFG.silentSpikeRange, Flag="SSR", Callback=function(v)
+
+CFG:silentSpikeRange=v end})
+
+CT:.CreateToggle({Name="Auto Bump", CurrentValue=CFG.autoBump, Flag="AB",
+Callback=function(v) CFG.autoBump=v end})
+
+CT:.CreateToggle({Name="Auto Serve", CurrentValue=CFG.autoServe, Flag="ASV",
+Callback=function(v) CFG.autoServe=v end})
+
+CT:.CreateToggle({Name="Auto Jump", CurrentValue=CFG.autoJump, Flag="AJ",
+Callback=function(v) CFG.autoJump=v end})
+CT:.CreateSlider({Name="Power Modifier", Range={0.5,2.0}, Increment=0.05,
+CurrentValue=CFG.powerMod, Flag="PM", Callback=function(v) CFG. powerMod=v end})
+
+local AT = Window:CreateTab("Advanced", 4483362458)
+
+AT:CreateToggle({Name="Auto Corner’, CurrentValue=CFG.autoCorner, Flag="AC",
+Callback=function(v) CFG.autoCorner=v end})
+
+AT:CreateDropdown({Name="Corner Side", Options={"Random","Left’,"Right","Short"},
+CurrentOption={CFG.autoCornerSide}, Flag="ACS", Callback=function(o)
+
+CFG.autoCornerSide=o[1] end})
+
+AT:CreateSlider({Name="Corner Power", Range={0.5,2.0}, Increment=0.05,
+CurrentValue=CFG.autoCornerPower, Flag="ACP", Callback=function(v)
+
+CFG.autoCornerPower=v end})
+
+AT:CreateToggle({Name="Kisuki Dive", CurrentValue=CFG.kisukiDive, Flag="KD",
+Callback=function(v) CFG. kisukiDive=v end})
+
+AT:CreateSlider({Name="Dive Range", Range={5,50}, Increment=1, Suffix=" studs",
+CurrentValue=CFG.kisukiRange, Flag="KDR", Callback=function(v) CFG. kisukiRange=v end})
+
+AT:CreateSlider({Name="Dive Speed", Range={40,300}, Increment=10,
+CurrentValue=CFG.kisukiSpeed, Flag="KDS", Callback=function(v) CFG.kisukiSpeed=v end})
+
+local BT = Window: CreateTab("Ball", 4483362458)
+
+BT:CreateToggle({Name="Ball Magnet", CurrentValue=CFG.ballMagnet, Flag="BM",
+Callback=function(v) CFG.ballMagnet=v end})
+
+BT:CreateSlider({Name="Pull Strength", Range={0.05,1}, Increment=0.05,
+CurrentValue=CFG.magnetPull, Flag="MP", Callback=function(v) CFG.magnetPull=v end})
+
+BT:CreateToggle({Name="Ball Predictor’, CurrentValue=CFG.ballPredict, Flag="BP",
+Callback=function(v) CFG.ballPredict=v end})
+
+BT:CreateToggle({Name="Ball ESP", CurrentValue=CFG.ballESP, Flag="BE",
+Callback=function(v) CFG.ballESP=v end})
+
+local MT = Window: CreateTab("Movement", 4483362458)
+
+MT:CreateToggle({Name="Speed Enabled", CurrentValue=CFG.speedEnabled, Flag="SE",
+Callback=function(v) CFG.speedEnabled=v end})
+
+MT:CreateSlider({Name="Speed Mult", Range={1,3}, Increment=0.05,
+CurrentValue=CFG.speedMult, Flag="SM", Callback=function(v) CFG.speedMult=v end})
+
+MT:CreateToggle({Name="Jump Enabled", CurrentValue=CFG.jumpEnabled, Flag="JE",
+Callback=function(v) CFG.jumpEnabled=v end})
+
+MT:CreateSlider({Name="Jump Mult", Range={1,3}, Increment=0.05,
+CurrentValue=CFG.jumpMult, Flag="JM", Callback=function(v) CFG.jumpMult=v end})
+
+local VT = Window: Create Tab("Visuals", 4483362458)
+
+VT.CreateToggle({Name="Player ESP", CurrentValue=CFG. playerESP, Flag="PE",
+Callback=function(v) CFG. playerESP=v end})
+
+VT.CreateToggle({Name="Silent Aim", CurrentValue=CFG.silentAim, Flag="SIA",
+Callback=function(v) CFG.silentAim=v end})
+
+VT.CreateToggle({Name="Fake Ping", CurrentValue=CFG.fakePing, Flag="FP",
+Callback=function(v) CFG.fakePing=v; if v then hookFakePing() end end})
+
+VT.CreateSlider({Name="Fake Ping Value", Range={1,500}, Increment=1, Suffix=" ms",
+CurrentValue=CFG. fakePingValue, Flag="FPV", Callback=function(v) CFG.fakePingValue=v
+
+end})
+
+local DT = Window:CreateTab("Desync", 4483362458)
+
+DT:CreateToggle({Name="Enable Desync", CurrentValue=CFG.desyncEnabled, Flag="DE",
+Callback=function(v) CFG.desyncEnabled=v; if v then pushManual() else revertDesync() end
+
+end})
+
+DT:CreateDropdown({Name="Lag Profile",
+Options={"Off',"Mild","Medium","Severe","Invisible","Lag Switch","Hard Block"},
+CurrentOption={CFG.desyncProfile}, Flag="DP",
+Callback=function(o)
+CFG.desyncProfile = o[1]
+if CFG.desyncEnabled then
+if o[1]=="Off' then revertDesync() else applyDesync(o[1]) end
+end
+end})
+DT:CreateSlider({Name="S2 Physics Sender Rate", Range={-30,128}, Increment=1,
+CurrentValue=CFG.senderRate, Flag="SRATE",
+Callback=function(v) CFG.senderRate=v; if CFG.desyncEnabled then
+setFF("DFIntS2PhysicsSenderRate",v) end end})
+DT:CreateSlider({Name="Incoming Repl. Lag", Range={0,1000}, Increment=10, Suffix=" ms",
+CurrentValue=CFG.incomingLagMs, Flag="ILAG",
+Callback=function(v) CFG.incomingLagMs=v; if CFG.desyncEnabled then setLag(v/1000) end
+end})
+DT:CreateSlider({Name="Bandwidth Cap", Range={0,38760}, Increment=10, Suffix=" Bps",
+CurrentValue=CFG. bandwidthCap, Flag="BWC",
+Callback=function(v) CFG.bandwidthCap=v; if CFG.desyncEnabled then
+setFF("DFIntPhysicsSenderMaxBandwidthBps", v>0 and v or 38760) end end})
+DT:CreateToggle({Name="Hard Block (DataSenderRate -1)", CurrentValue=CFG.hardBlock,
+Flag="HBk",
+Callback=function(v) CFG. hardBlock=v; if CFG.desyncEnabled then
+setFF("DFIntDataSenderRate", v and -1 or 1) end end})
+DT:CreateKeybind({Name="Lag Switch Key", CurrentValue=CFG.lagSwitchKey, Flag="LSK’",
+Callback=function(k) CFG. lagSwitchKey=k end})
+DT:CreateSlider({Name="Lag Switch Delay", Range={100,2000}, Increment=50, Suffix=" ms",
+CurrentValue=CFG.lagSwitchMs, Flag="LSM", Callback=function(v) CFG. lagSwitchMs=v end})
+DT:CreateToggle({Name="Prevent Timeout Disconnect", CurrentValue=CFG.keepAlive, Flag="KA",
+Callback=function(v) CFG. keepAlive=v; setFF("DFFlagDebugDisableTimeoutDisconnect",v)
+end})
+DT:CreateButton({Name="Apply Now", Callback=function()
+if CFG.desyncEnabled then pushManual() end
+Rayfield:Notify({Title="Desync", Content="Flags applied.", Duration=3}) end})
+DT:CreateButton({Name="Revert All", Callback=function()
+CFG.desyncEnabled=false; revertDesync()
+Rayfield: Notify({Title="Desync", Content="Reverted.", Duration=3}) end})
+
+local XT = Window: CreateTab("Misc", 4483362458)
+
+XT.CreateToggle({Name="Auto Join Match", CurrentValue=CFG.autoJoin, Flag="AJN",
+Callback=function(v) CFG.autoJoin=v end})
+
+XT.CreateToggle({Name="Anti-AFK", CurrentValue=CFG.antiAfk, Flag="AAF",
+Callback=function(v) CFG.antiAfk=v end})
+
+XT.CreateButton({Name="Rejoin Server", Callback=function()
+TPS: TeleportToPlacelnstance(game.Placeld, game.Jobld, LP) end})
+
+UIS.InputBegan:Connect(function(inp, gp)
+if gp then return end
+if inp.KeyCode == Enum.KeyCode[CFG.lagSwitchKey] and CFG.desyncEnabled then
+if not CFG. lagSwitchHeld then
+CFG.lagSwitchHeld = true
+setLag(CFG.lagSwitchMs/1000)
+setFF("DFIntS2PhysicsSenderRate", 1)
+end
+end
+end)
+UIS.InputEnded:Connect(function(inp)
+if inp.KeyCode == Enum.KeyCode[CFG.lagSwitchKey] and CFG. lagSwitchHeld then
+CFG. lagSwitchHeld = false
+if CFG.desyncEnabled then pushManual() else revertDesync() end
+end
+end)
+
+Rayfield:_LoadConfiguration()
+
+LP.CharacterAdded:Connect(function()
+task.wait(0.5); buildHB()
+
+end)
+
+buildHB()
+
+local function findRayfieldGui()
+local candidates = {}
+if type(gethui)=="function" then
+local ok, h = peall(gethui)
+if ok and h then table.insert(candidates, h) end
+end
+table.insert(candidates, game:GetService("CoreGui"))
+table.insert(candidates, LP:WaitForChild("PlayerGui"))
+for _, parent in ipairs(candidates) do
+for _, child in ipairs(parent:GetChildren()) do
+if child:IsA("ScreenGui") and child. Name:lower():find("rayfield") then
+return child
+end
+end
+end
+end
+
+local rayfieldGui = findRayfieldGui()
+if not rayfieldGui then
+for i=1,25 do
+task.wait(0.1)
+rayfieldGui = findRayfieldGui()
+if rayfieldGui then break end
+end
+end
+
+local floatSg = Instance.new("ScreenGui")
+floatSg.Name = "GENHUB_FloatBtn"
+floatSg.ResetOnSpawn = false
+floatSg.lgnoreGuilnset = true
+floatSg.DisplayOrder = 9999
+
+floatSg.Parent = LP:WaitForChild("PlayerGui")
+
+local fBtn = Instance.new("TextButton")
+
+fBtn.Name = "ToggleBtn"
+
+fBtn.Size = UDim2.new(0, 54, 0, 54)
+
+fBtn.Position = UDim2.new(0, 16, 0.5, -27)
+fBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+fBtn. Text = "GH"
+
+fBtn. TextColor3 = Color3.fromRGB(255, 255, 255)
+fBtn.Font = Enum.Font.GothamBlack
+
+fBtn. TextSize = 18
+
+fBtn.AutoButtonColor = false
+
+fBtn. Active = true
+
+fBtn.Parent = floatSg
+
+Instance.new("UlCorner", fBtn).CornerRadius = UDim.new(1, 0)
+local fStroke = Instance.new("UlStroke")
+fStroke. Thickness = 2
+
+fStroke. Color = Color3.fromRGB(0, 255, 120)
+fStroke. Transparency = 0.25
+
+fStroke. Parent = fBtn
+
+local function refreshBtn()
+if rayfieldGui then
+if rayfieldGui.Enabled then
+fBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+fStroke.Color = Color3.fromRGB(0, 255, 120)
+else
+fBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+fStroke.Color = Color3.fromRGB(100, 100, 110)
+end
+end
+end
+
+local function toggleRayfield()
+if not rayfieldGui or not rayfieldGui.Parent then rayfieldGui = findRayfieldGui() end
+if rayfieldGui then
+rayfieldGui.Enabled = not rayfieldGui.Enabled
+refreshBtn()
+end
+end
+
+refreshBtn()
+
+local dragging = false
+
+local dragStartPos, startOffset
+local moved = false
+
+local DRAG_THRESH = 6
+
+fBtn.InputBegan: Connect(function(input)
+if input. UserlnputType == Enum.UserInputType.MouseButton1
+or input. UserlnputType == Enum.UserinputType. Touch then
+dragging = true
+moved = false
+dragStartPos = input. Position
+startOffset = Vector2.new(fBtn.AbsolutePosition.x, fBtn.AbsolutePosition.Y)
+local heldInput = input
+heldInput.Changed:Connect(function()
+if heldInput.UserInputState == Enum.UserInputState.End then
+dragging = false
+if not moved then toggleRayfield() end
+end
+end)
+end
+end)
+
+UIS.InputC hanged: Connect(function(input)
+
+if not dragging then return end
+
+if input. UserlnputType == Enum.UserlInputType.MouseMovement
+
+or input. UserlnputType == Enum.UserinputType. Touch then
+local delta = input.Position - dragStartPos
+if delta. Magnitude > DRAG_THRESH then moved = true end
+local vp = Cam. ViewportSize
+local nx = math.clamp(startOffset.X + delta.X, 0, vp.X - fBtn.AbsoluteSize.X)
+local ny = math.clamp(startOffset.Y + delta. Y, 0, vp.Y - fBtn.AbsoluteSize.Y)
+fBtn.Position = UDim2.fromOffset(nx, ny)
+end
+end)
+
+print("[Z] GENHUB loaded. Mobile GH button added.")
+end -— MAIN
+
+local function checkSaved()
+if type(isfile)=="function" and type(readfile)=="function" then
+if isfile(KEYFILE) then
+local ok, data = pcall(readfile, KEYFILE)
+if ok and data then
+local expected = generateKey(LP.Name)
+if data == expected or data == MASTER_KEY then return true end
+end
+end
+end
+return false
+end
+
+local function saveKey(k)
+if type(writefile )=="function" then pcall(writefile, KEYFILE, k) end
+end
+
+if checkSaved() then
+MAIN()
+
+else
+local sg = Instance.new("ScreenGui")
+sg.Name = "GENHUB_KeyUI"
+sg.ResetOnSpawn = false
+sg.lgnoreGuilnset = true
+sg.DisplayOrder = 999
+sg.Parent = LP:WaitForChild("PlayerGui")
+
+local bg = Instance. new("Frame")
+
+bg. Size = UDim2.new(1,0,1,0)
+bg.BackgroundColor3 = Color3.fromRGB(0,0,0)
+bg.BackgroundTransparency = 0.5
+
+bg. BorderSizePixel = 0
+
+bg.Parent = sg
+
+local frame = Instance.new("Frame")
+
+frame.Size = UDim2.new(0, 360, 0, 350)
+
+frame.Position = UDim2.new(0.5, -180, 0.5, -175)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,26)
+frame.BorderSizePixel = 0
+
+frame.Parent = sg
+
+Instance.new("UlCorner", frame).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel")
+
+title. Size = UDim2.new(1, 0, 0, 45)
+
+title. BackgroundTransparency = 1
+
+title. Text = "GENHUB"
+
+title. TextColor3 = Color3. fromRGB(0, 255, 120)
+title. Font = Enum.Font.GothamBlack
+title. TextSize = 26
+title. Parent = frame
+
+local sub = Instance.new("TextLabel")
+
+sub.Size = UDim2.new(1, 0, 0, 20)
+
+sub.Position = UDim2.new(0, 0, 0, 45)
+sub.BackgroundTransparency = 1
+
+sub. Text = "Volleyball Legends — Key Redeem"
+sub. TextColor3 = Color3.fromRGB(160, 160, 170)
+sub.Font = Enum.Font.Gotham
+
+sub. TextSize = 12
+
+sub.Parent = frame
+
+local hint = Instance.new("TextLabel")
+
+hint.Size = UDim2.new(1, 0, 0, 18)
+hint.Position = UDim2.new(0, 0, 0, 68)
+hint.BackgroundTransparency = 1
+
+hint. Text = "Your key is bound to: ".. LP Name
+hint. TextColor3 = Color3.fromRGB(0, 255, 120)
+hint.Font = Enum.Font.Gotham
+
+hint. TextSize = 11
+
+hint.Parent = frame
+
+local getKeyBtn = Instance.new("TextButton")
+
+getKeyBtn. Size = UDim2.new(0.85, 0, 0, 36)
+
+getKeyBtn. Position = UDim2.new(0.075, 0, 0, 92)
+getKeyBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+getKeyBtn. Text = "Get Key — Website"
+
+getKeyBtn. TextColor3 = Color3. fromRGB(255, 255, 255)
+getKeyBtn.Font = Enum.Font.GothamBold
+
+getKeyBtn. TextSize = 14
+
+getKeyBtn.Parent = frame
+
+Instance.new("UlCorner", getKeyBtn).CornerRadius = UDim.new(0, 8)
+
+local discordBtn = Instance.new('"TextButton")
+
+discordBtn.Size = UDim2.new(0.85, 0, 0, 36)
+
+discordBtn.Position = UDim2.new(0.075, 0, 0, 134)
+discordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+discordBtn. Text = "Join Discord"
+
+discordBtn. TextColor3 = Color3.fromRGB(255, 255, 255)
+discordBtn.Font = Enum.Font.GothamBold
+
+discordBtn. TextSize = 14
+
+discordBtn.Parent = frame
+
+Instance.new("UlCorner", discordBtn).CornerRadius = UDim.new(0, 8)
+
+local box = Instance.new("TextBox")
+
+box.Size = UDim2.new(0.85, 0, 0, 42)
+
+box.Position = UDim2.new(0.075, 0, 0, 180)
+box.PlaceholderText = "Enter key..."
+
+box.Text = '"
+
+box.BackgroundColor3 = Color3.fromRGB(35, 35, 44)
+box. TextColor3 = Color3.fromRGB(255, 255, 255)
+box.PlaceholderColor3 = Color3.fromRGB(120, 120, 130)
+box.Font = Enum.Font.Gotham
+
+box. TextSize = 15
+
+box.ClearTextOnFocus = false
+
+box.Parent = frame
+Instance.new("UlCorner’, box).CornerRadius = UDim.new(0, 8)
+
+local btn = Instance.new("TextButton")
+
+btn. Size = UDim2.new(0.85, 0, 0, 44)
+
+btn.Position = UDim2.new(0.075, 0, 0, 232)
+btn.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+
+btn. Text = "Redeem"
+
+btn. TextColor3 = Color3.fromRGB(255, 255, 255)
+
+btn.Font = Enum.Font.GothamBold
+
+btn. TextSize = 18
+
+btn.Parent = frame
+
+Instance.new("UlCorner", btn). CornerRadius = UDim.new(0, 8)
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, 0, 0, 20)
+status.Position = UDim2.new(0, 0, 0, 285)
+status.BackgroundTransparency = 1
+
+status.Text = '"
+
+status. TextColor3 = Color3.fromRGB(255, 80, 80)
+status.Font = Enum.Font.Gotham
+
+status. TextSize = 12
+
+status.Parent = frame
+
+local footer = Instance. new("TextLabel")
+
+footer. Size = UDim2.new(1, 0, 0, 20)
+
+footer. Position = UDim2.new(0, 0, 0, 315)
+
+footer. BackgroundTransparency = 1
+
+footer. Text = "Get key from Discord or Website"
+footer. TextColor3 = Color3.fromRGB(120, 120, 130)
+footer. Font = Enum.Font.Gotham
+
+footer. TextSize = 11
+
+footer.Parent = frame
+
+getKeyBtn. MouseButton1 Click: Connect(function()
+pcall(function() setclipboard(WEBSITE) end)
+status. Text = "Website copied to clipboard!"
+status. TextColor3 = Color3.fromRGB(0, 255, 120)
+task.wait(2)
+status. Text = '"
+status. TextColor3 = Color3.fromRGB(255, 80, 80)
+end)
+
+discordBtn.MouseButton1 Click:Connect(function()
+pcall(function() setclipboard(DISCORD) end)
+status. Text = "Discord link copied! Paste in browser."
+status. TextColor3 = Color3.fromRGB(0, 255, 120)
+task.wait(2)
+status. Text = '"
+status. TextColor3 = Color3.fromRGB(255, 80, 80)
+end)
+
+btn. MouseButton1Click: Connect(function()
+local entered = box. Text
+local expected = generateKey(LP.Name)
+if entered == expected or entered == MASTER_KEY then
+saveKey(entered)
+sg:Destroy()
+MAIN()
+
+else
+status.Text = "Invalid key. Kicking..."
+status. TextColor3 = Color3.fromRGB(255, 80, 80)
+task.wait(0.5)
+LP:Kick(KICK)
+
+end
+
+end)
+end
