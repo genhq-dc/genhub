@@ -1,4 +1,4 @@
--- GEN HUB v24 • ULTRA LOW-LAG RELEASE (Executor-Safe Rewrite)
+-- GEN HUB v24 • ULTRA LOW-LAG RELEASE (WindUI + Native Fallback + VBL Assists)
 
 local Players = game:GetService("Players")
 
@@ -8,11 +8,15 @@ local TeleportService = game:GetService("TeleportService")
 
 local HttpService = game:GetService("HttpService")
 
+local Lighting = game:GetService("Lighting")
+
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Teams = game:GetService("Teams")
 
 local UserInputService = game:GetService("UserInputService")
+
+local VirtualInputManager = game:GetService("VirtualInputManager")
 
 
 
@@ -39,8 +43,6 @@ end
 local G = (typeof(getgenv) == "function" and getgenv()) or _G
 
 
-
--- Clear stale locks if a previous run died before finishing
 
 if G.GENHUB_V24_CLEANUP then
 
@@ -159,6 +161,8 @@ local FLAGS = G.GENHUB_FLAGS or {
 	autoCourtPos = false,
 
 	courtRole = "Spiker",
+
+	autoHitInput = true,
 
 }
 
@@ -308,8 +312,6 @@ local windowVisible = true
 
 
 
--- Parent GUI resolver (CoreGui first, PlayerGui fallback)
-
 local function getGuiParent()
 
 	local coreGui = game:GetService("CoreGui")
@@ -320,11 +322,7 @@ local function getGuiParent()
 
 	end)
 
-	if ok then
-
-		return coreGui
-
-	end
+	if ok then return coreGui end
 
 	return LocalPlayer:WaitForChild("PlayerGui")
 
@@ -339,30 +337,6 @@ for _, name in ipairs({ "GenHub_V24_UI", "GenHub_V23_UI", "GenHub_V22_UI" }) do
 	local old = guiParent:FindFirstChild(name)
 
 	if old then pcall(function() old:Destroy() end) end
-
-end
-
-
-
-local sg = Instance.new("ScreenGui")
-
-sg.Name = "GenHub_V24_UI"
-
-sg.ResetOnSpawn = false
-
-sg.DisplayOrder = 999999
-
-sg.IgnoreGuiInset = true
-
-sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-
-
-local parented = pcall(function() sg.Parent = guiParent end)
-
-if not parented or not sg.Parent then
-
-	sg.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 end
 
@@ -388,481 +362,7 @@ end
 
 
 
-local function makeCorner(inst, r)
-
-	local c = Instance.new("UICorner")
-
-	c.CornerRadius = UDim.new(0, r)
-
-	c.Parent = inst
-
-	return c
-
-end
-
-
-
-local function makeStroke(inst, color, thickness, transp)
-
-	local st = Instance.new("UIStroke")
-
-	st.Color = color
-
-	st.Thickness = thickness or 1
-
-	st.Transparency = transp or 0.25
-
-	st.Parent = inst
-
-	return st
-
-end
-
-
-
--- Helper for universal drag (works on desktop + mobile even if Draggable is deprecated)
-
-local function makeDraggable(frame, handle)
-
-	handle = handle or frame
-
-	local dragging = false
-
-	local dragInput, dragStart, startPos
-
-
-
-	handle.InputBegan:Connect(function(input)
-
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-
-			dragging = true
-
-			dragStart = input.Position
-
-			startPos = frame.Position
-
-			input.Changed:Connect(function()
-
-				if input.UserInputState == Enum.UserInputState.End then
-
-					dragging = false
-
-				end
-
-			end)
-
-		end
-
-	end)
-
-
-
-	handle.InputChanged:Connect(function(input)
-
-		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-
-			dragInput = input
-
-		end
-
-	end)
-
-
-
-	UserInputService.InputChanged:Connect(function(input)
-
-		if dragging and input == dragInput then
-
-			local delta = input.Position - dragStart
-
-			frame.Position = UDim2.new(
-
-				startPos.X.Scale,
-
-				startPos.X.Offset + delta.X,
-
-				startPos.Y.Scale,
-
-				startPos.Y.Offset + delta.Y
-
-			)
-
-		end
-
-	end)
-
-end
-
-
-
--- Floating Toggle Pill
-
-local pill = Instance.new("TextButton")
-
-pill.Name = "TogglePill"
-
-pill.Size = UDim2.fromOffset(108, 36)
-
-pill.Position = UDim2.new(0, 16, 0.5, -18)
-
-pill.BackgroundColor3 = Color3.fromRGB(16, 21, 44)
-
-pill.TextColor3 = Color3.fromRGB(228, 236, 255)
-
-pill.Font = Enum.Font.GothamBold
-
-pill.TextSize = 12
-
-pill.Text = "   GEN v24"
-
-pill.AutoButtonColor = true
-
-pill.Parent = sg
-
-makeCorner(pill, 18)
-
-makeStroke(pill, Color3.fromRGB(115, 145, 255), 1.3, 0.2)
-
-makeDraggable(pill)
-
-
-
-local pillDot = Instance.new("Frame")
-
-pillDot.Size = UDim2.fromOffset(8, 8)
-
-pillDot.Position = UDim2.new(0, 12, 0.5, -4)
-
-pillDot.BackgroundColor3 = unlocked and Color3.fromRGB(85, 225, 160) or Color3.fromRGB(255, 195, 80)
-
-pillDot.BorderSizePixel = 0
-
-pillDot.Parent = pill
-
-makeCorner(pillDot, 4)
-
-
-
--- Main Window
-
-local main = Instance.new("Frame")
-
-main.Name = "Main"
-
-main.Size = UDim2.fromOffset(500, 368)
-
-main.Position = UDim2.new(0.5, -250, 0.5, -184)
-
-main.BackgroundColor3 = Color3.fromRGB(9, 12, 26)
-
-main.BackgroundTransparency = 0.04
-
-main.BorderSizePixel = 0
-
-main.Parent = sg
-
-makeCorner(main, 14)
-
-makeStroke(main, Color3.fromRGB(120, 150, 255), 1.3, 0.28)
-
-
-
-local header = Instance.new("Frame")
-
-header.Size = UDim2.new(1, 0, 0, 44)
-
-header.BackgroundColor3 = Color3.fromRGB(14, 18, 38)
-
-header.BorderSizePixel = 0
-
-header.Parent = main
-
-makeCorner(header, 14)
-
-makeDraggable(main, header)
-
-
-
-local headerCover = Instance.new("Frame")
-
-headerCover.Size = UDim2.new(1, 0, 0, 14)
-
-headerCover.Position = UDim2.new(0, 0, 1, -14)
-
-headerCover.BackgroundColor3 = Color3.fromRGB(14, 18, 38)
-
-headerCover.BorderSizePixel = 0
-
-headerCover.Parent = header
-
-
-
-local topBar = Instance.new("TextLabel")
-
-topBar.Size = UDim2.new(1, -135, 1, 0)
-
-topBar.Position = UDim2.fromOffset(16, 0)
-
-topBar.BackgroundTransparency = 1
-
-topBar.Text = "GEN HUB v24  •  VBL"
-
-topBar.TextColor3 = Color3.fromRGB(238, 242, 255)
-
-topBar.Font = Enum.Font.GothamBold
-
-topBar.TextSize = 15
-
-topBar.TextXAlignment = Enum.TextXAlignment.Left
-
-topBar.Parent = header
-
-
-
-local badge = Instance.new("TextLabel")
-
-badge.Size = UDim2.fromOffset(72, 20)
-
-badge.Position = UDim2.new(1, -112, 0.5, -10)
-
-badge.BackgroundColor3 = unlocked and Color3.fromRGB(26, 68, 52) or Color3.fromRGB(68, 48, 22)
-
-badge.TextColor3 = unlocked and Color3.fromRGB(115, 235, 180) or Color3.fromRGB(255, 205, 115)
-
-badge.Font = Enum.Font.GothamBold
-
-badge.TextSize = 10
-
-badge.Text = unlocked and "UNLOCKED" or "KEY REQ"
-
-badge.Parent = header
-
-makeCorner(badge, 6)
-
-
-
-local closeBtn = Instance.new("TextButton")
-
-closeBtn.Size = UDim2.fromOffset(26, 26)
-
-closeBtn.Position = UDim2.new(1, -34, 0.5, -13)
-
-closeBtn.BackgroundColor3 = Color3.fromRGB(28, 34, 62)
-
-closeBtn.TextColor3 = Color3.fromRGB(210, 220, 245)
-
-closeBtn.Font = Enum.Font.GothamBold
-
-closeBtn.TextSize = 14
-
-closeBtn.Text = "×"
-
-closeBtn.Parent = header
-
-makeCorner(closeBtn, 8)
-
-closeBtn.MouseButton1Click:Connect(function()
-
-	windowVisible = false
-
-	main.Visible = false
-
-end)
-
-
-
-local tabBar = Instance.new("Frame")
-
-tabBar.Size = UDim2.new(1, -24, 0, 32)
-
-tabBar.Position = UDim2.fromOffset(12, 52)
-
-tabBar.BackgroundTransparency = 1
-
-tabBar.Visible = unlocked
-
-tabBar.Parent = main
-
-
-
-local tabLayout = Instance.new("UIListLayout", tabBar)
-
-tabLayout.FillDirection = Enum.FillDirection.Horizontal
-
-tabLayout.Padding = UDim.new(0, 6)
-
-
-
-local scroll = Instance.new("ScrollingFrame")
-
-scroll.Size = UDim2.new(1, -24, 1, -102)
-
-scroll.Position = UDim2.fromOffset(12, 92)
-
-scroll.BackgroundTransparency = 1
-
-scroll.BorderSizePixel = 0
-
-scroll.ScrollBarThickness = 4
-
-scroll.ScrollBarImageColor3 = Color3.fromRGB(115, 140, 255)
-
-scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-
-scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-
-scroll.Parent = main
-
-
-
-local listLayout = Instance.new("UIListLayout", scroll)
-
-listLayout.Padding = UDim.new(0, 7)
-
-listLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
-
-
-local listPad = Instance.new("UIPadding", scroll)
-
-listPad.PaddingRight = UDim.new(0, 6)
-
-listPad.PaddingBottom = UDim.new(0, 10)
-
-
-
-local function clearScroll()
-
-	for _, ch in ipairs(scroll:GetChildren()) do
-
-		if ch:IsA("GuiObject") then ch:Destroy() end
-
-	end
-
-end
-
-
-
-local function addToggle(label, flagKey, onChange)
-
-	local row = Instance.new("TextButton")
-
-	row.Size = UDim2.new(1, 0, 0, 34)
-
-	row.BackgroundColor3 = Color3.fromRGB(18, 23, 44)
-
-	row.Text = ""
-
-	row.AutoButtonColor = false
-
-	row.Parent = scroll
-
-	makeCorner(row, 9)
-
-	local rowStroke = makeStroke(row, Color3.fromRGB(65, 82, 145), 1, 0.55)
-
-
-
-	local lbl = Instance.new("TextLabel")
-
-	lbl.Size = UDim2.new(1, -76, 1, 0)
-
-	lbl.Position = UDim2.fromOffset(12, 0)
-
-	lbl.BackgroundTransparency = 1
-
-	lbl.Text = label
-
-	lbl.TextColor3 = Color3.fromRGB(232, 238, 255)
-
-	lbl.Font = Enum.Font.GothamSemibold
-
-	lbl.TextSize = 13
-
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-
-	lbl.Parent = row
-
-
-
-	local statePill = Instance.new("TextLabel")
-
-	statePill.Size = UDim2.fromOffset(50, 22)
-
-	statePill.Position = UDim2.new(1, -60, 0.5, -11)
-
-	statePill.Font = Enum.Font.GothamBold
-
-	statePill.TextSize = 11
-
-	statePill.Parent = row
-
-	makeCorner(statePill, 11)
-
-
-
-	local function refresh()
-
-		local v = FLAGS[flagKey]
-
-		statePill.Text = v and "ON" or "OFF"
-
-		statePill.BackgroundColor3 = v and Color3.fromRGB(82, 108, 245) or Color3.fromRGB(32, 38, 66)
-
-		statePill.TextColor3 = v and Color3.new(1, 1, 1) or Color3.fromRGB(150, 162, 195)
-
-		rowStroke.Color = v and Color3.fromRGB(115, 140, 255) or Color3.fromRGB(65, 82, 145)
-
-	end
-
-	refresh()
-
-
-
-	row.MouseButton1Click:Connect(function()
-
-		FLAGS[flagKey] = not FLAGS[flagKey]
-
-		refresh()
-
-		if onChange then pcall(onChange, FLAGS[flagKey]) end
-
-	end)
-
-end
-
-
-
-local function addAction(label, cb, accent)
-
-	local btn = Instance.new("TextButton")
-
-	btn.Size = UDim2.new(1, 0, 0, 34)
-
-	btn.BackgroundColor3 = accent or Color3.fromRGB(28, 36, 68)
-
-	btn.TextColor3 = Color3.fromRGB(238, 242, 255)
-
-	btn.Font = Enum.Font.GothamBold
-
-	btn.TextSize = 13
-
-	btn.Text = label
-
-	btn.Parent = scroll
-
-	makeCorner(btn, 9)
-
-	makeStroke(btn, Color3.fromRGB(95, 120, 210), 1, 0.45)
-
-	btn.MouseButton1Click:Connect(function() pcall(cb) end)
-
-end
-
-
-
--- World / Visual helpers (defined BEFORE UI tabs so callbacks never nil)
+-- Ball & Hitbox system
 
 local cachedBalls, ballSet = {}, {}
 
@@ -900,13 +400,23 @@ local function rebuildBallCache()
 
 	table.clear(ballSet)
 
-	for _, obj in ipairs(workspace:GetDescendants()) do
+	local searchRoots = { workspace }
 
-		if isBall(obj) and not ballSet[obj] then
+	local ballsFolder = workspace:FindFirstChild("Balls") or workspace:FindFirstChild("Volleyballs")
 
-			ballSet[obj] = true
+	if ballsFolder then table.insert(searchRoots, 1, ballsFolder) end
 
-			table.insert(cachedBalls, obj)
+	for _, root in ipairs(searchRoots) do
+
+		for _, obj in ipairs(root:GetDescendants()) do
+
+			if isBall(obj) and not ballSet[obj] then
+
+				ballSet[obj] = true
+
+				table.insert(cachedBalls, obj)
+
+			end
 
 		end
 
@@ -996,6 +506,82 @@ end
 
 
 
+local function updateBalls()
+
+	if not FLAGS.hitbox then
+
+		restoreBalls()
+
+		return
+
+	end
+
+	local sz = Vector3.new(FLAGS.ballSize, FLAGS.ballSize, FLAGS.ballSize)
+
+	local col = (HB_COLORS[FLAGS.hbColorIdx] or HB_COLORS[1]).Color
+
+	for i = #cachedBalls, 1, -1 do
+
+		local obj = cachedBalls[i]
+
+		if not obj or not obj.Parent then
+
+			table.remove(cachedBalls, i)
+
+		else
+
+			if not hbOriginals[obj] then
+
+				hbOriginals[obj] = { Size = obj.Size, Transparency = obj.Transparency, Color = obj.Color }
+
+			end
+
+			pcall(function()
+
+				obj.Size = sz
+
+				obj.Color = col
+
+				obj.Transparency = FLAGS.hbTransp
+
+			end)
+
+			local box = hbBoxes[obj]
+
+			if not box or not box.Parent then
+
+				box = Instance.new("SelectionBox")
+
+				box.Name = "GenHub_BallBox"
+
+				box.Adornee = obj
+
+				box.LineThickness = 0.06
+
+				box.SurfaceTransparency = 0.8
+
+				box.SurfaceColor3 = col
+
+				local okP = pcall(function() box.Parent = workspace.CurrentCamera end)
+
+				if not okP then pcall(function() box.Parent = guiParent end) end
+
+				hbBoxes[obj] = box
+
+			end
+
+			box.Color3 = col
+
+			box.SurfaceColor3 = col
+
+		end
+
+	end
+
+end
+
+
+
 local function clearBallESP()
 
 	for part, bb in pairs(espCache) do
@@ -1010,9 +596,131 @@ end
 
 
 
+local function updateBallESP()
+
+	if not FLAGS.ballESP then clearBallESP(); return end
+
+	local _, _, hrp = getCharParts()
+
+	for _, obj in ipairs(cachedBalls) do
+
+		if obj and obj.Parent then
+
+			local bb = espCache[obj]
+
+			if not bb or not bb.Parent then
+
+				bb = Instance.new("BillboardGui")
+
+				bb.Name = "GenHub_BallESP"
+
+				bb.Size = UDim2.fromOffset(92, 20)
+
+				bb.StudsOffset = Vector3.new(0, 3, 0)
+
+				bb.AlwaysOnTop = true
+
+				bb.Parent = obj
+
+				local lbl = Instance.new("TextLabel")
+
+				lbl.Name = "Label"
+
+				lbl.Size = UDim2.fromScale(1, 1)
+
+				lbl.BackgroundColor3 = Color3.fromRGB(16, 22, 36)
+
+				lbl.BackgroundTransparency = 0.25
+
+				lbl.TextColor3 = Color3.fromRGB(130, 215, 255)
+
+				lbl.Font = Enum.Font.GothamBold
+
+				lbl.TextSize = 11
+
+				lbl.Parent = bb
+
+				Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 6)
+
+				espCache[obj] = bb
+
+			end
+
+			local lbl = bb:FindFirstChild("Label")
+
+			if lbl and hrp then
+
+				lbl.Text = string.format("BALL %.0fm", (obj.Position - hrp.Position).Magnitude)
+
+			end
+
+		end
+
+	end
+
+end
+
+
+
 local function clearPred()
 
 	if predPart then pcall(function() predPart:Destroy() end); predPart = nil end
+
+end
+
+
+
+local function updatePred(ball)
+
+	if not FLAGS.arcPred or not ball or not ball.Parent then clearPred(); return end
+
+	pcall(function()
+
+		local pos, vel = ball.Position, ball.AssemblyLinearVelocity
+
+		local g, dt = workspace.Gravity, 0.08
+
+		local simPos, simVel = pos, vel
+
+		for _ = 1, 16 do
+
+			simVel = simVel + Vector3.new(0, -g * dt, 0)
+
+			simPos = simPos + simVel * dt
+
+			if simPos.Y <= 1.5 then simPos = Vector3.new(simPos.X, 1.5, simPos.Z); break end
+
+		end
+
+		if not predPart then
+
+			predPart = Instance.new("Part")
+
+			predPart.Name = "GenHub_ArcLand"
+
+			predPart.Shape = Enum.PartType.Cylinder
+
+			predPart.Size = Vector3.new(0.3, 5.5, 5.5)
+
+			predPart.Anchored = true
+
+			predPart.CanCollide = false
+
+			predPart.Material = Enum.Material.Neon
+
+			predPart.Color = Color3.fromRGB(130, 195, 255)
+
+			predPart.Transparency = 0.45
+
+			predPart.CFrame = CFrame.Angles(0, 0, math.rad(90))
+
+			predPart.Parent = workspace
+
+		end
+
+		predPart.Position = simPos
+
+	end)
 
 end
 
@@ -1030,9 +738,247 @@ end
 
 
 
+local function updateTracer(hrp, ball)
+
+	if not FLAGS.ballTracer or not hrp or not ball or not ball.Parent then clearTracer(); return end
+
+	pcall(function()
+
+		local a0 = hrp:FindFirstChild("GenHub_A0") or Instance.new("Attachment")
+
+		a0.Name = "GenHub_A0"; a0.Parent = hrp
+
+		local a1 = ball:FindFirstChild("GenHub_A1") or Instance.new("Attachment")
+
+		a1.Name = "GenHub_A1"; a1.Parent = ball
+
+		tracerA0, tracerA1 = a0, a1
+
+		if not tracerBeam or not tracerBeam.Parent then
+
+			tracerBeam = Instance.new("Beam")
+
+			tracerBeam.Name = "GenHub_BallTracer"
+
+			tracerBeam.Width0 = 0.14; tracerBeam.Width1 = 0.14
+
+			tracerBeam.FaceCamera = true
+
+			tracerBeam.LightEmission = 0.7
+
+			tracerBeam.Color = ColorSequence.new((HB_COLORS[FLAGS.hbColorIdx] or HB_COLORS[1]).Color)
+
+			tracerBeam.Parent = workspace.CurrentCamera
+
+		end
+
+		tracerBeam.Attachment0 = a0
+
+		tracerBeam.Attachment1 = a1
+
+	end)
+
+end
+
+
+
 local function clearCourtViz()
 
 	if courtBoxPart then pcall(function() courtBoxPart:Destroy() end); courtBoxPart = nil end
+
+end
+
+
+
+local courtCache = { expires = 0, center = Vector3.zero, halfX = 18, halfZ = 36, netAxis = "Z", netPos = 0 }
+
+local function getCourtBounds(now)
+
+	if now < courtCache.expires then return courtCache end
+
+	courtCache.expires = now + 8.0
+
+	local netPart, floorPart
+
+	for _, obj in ipairs(workspace:GetDescendants()) do
+
+		if obj:IsA("BasePart") then
+
+			local n = obj.Name:lower()
+
+			if not netPart and (n == "net" or n:find("volleyballnet", 1, true) or n:find("centernet", 1, true)) then
+
+				netPart = obj
+
+			elseif not floorPart and (n == "court" or n == "field" or n:find("courtfloor", 1, true) or n:find("playingarea", 1, true)) then
+
+				if obj.Size.X > 15 and obj.Size.Z > 15 then floorPart = obj end
+
+			end
+
+		end
+
+	end
+
+	if floorPart then
+
+		courtCache.center = floorPart.Position
+
+		courtCache.halfX = math.max(10, floorPart.Size.X * 0.5)
+
+		courtCache.halfZ = math.max(18, floorPart.Size.Z * 0.5)
+
+	elseif netPart then
+
+		courtCache.center = netPart.Position
+
+		courtCache.halfX = math.max(14, netPart.Size.X * 0.5)
+
+		courtCache.halfZ = 36
+
+	end
+
+	if netPart then
+
+		if netPart.Size.X >= netPart.Size.Z then
+
+			courtCache.netAxis = "Z"
+
+			courtCache.netPos = netPart.Position.Z
+
+		else
+
+			courtCache.netAxis = "X"
+
+			courtCache.netPos = netPart.Position.X
+
+		end
+
+	else
+
+		courtCache.netAxis = "Z"
+
+		courtCache.netPos = courtCache.center.Z
+
+	end
+
+	return courtCache
+
+end
+
+
+
+local function pickTiltCorner(ballPos, hrpPos, now)
+
+	local b = getCourtBounds(now)
+
+	local m = FLAGS.cornerMargin or 2.0
+
+	local hx, hz = math.max(4, b.halfX - m), math.max(6, b.halfZ - m)
+
+	local c = b.center
+
+	local oppZ = (hrpPos.Z >= b.netPos) and (c.Z - hz) or (c.Z + hz)
+
+	local oppX = (hrpPos.X >= b.netPos) and (c.X - hx) or (c.X + hx)
+
+	local mode = tostring(FLAGS.tiltMode or "Auto")
+
+	if mode == "Left" then
+
+		return (b.netAxis == "Z") and Vector3.new(c.X - hx, c.Y, oppZ) or Vector3.new(oppX, c.Y, c.Z - hz)
+
+	elseif mode == "Right" then
+
+		return (b.netAxis == "Z") and Vector3.new(c.X + hx, c.Y, oppZ) or Vector3.new(oppX, c.Y, c.Z + hz)
+
+	elseif mode == "Line" then
+
+		local sideX = (hrpPos.X >= c.X) and (c.X + hx) or (c.X - hx)
+
+		return Vector3.new(sideX, c.Y, oppZ)
+
+	elseif mode == "Cross" then
+
+		local sideX = (hrpPos.X >= c.X) and (c.X - hx) or (c.X + hx)
+
+		return Vector3.new(sideX, c.Y, oppZ)
+
+	end
+
+	local corners = {
+
+		Vector3.new(c.X - hx, c.Y, oppZ),
+
+		Vector3.new(c.X + hx, c.Y, oppZ),
+
+	}
+
+	local best, bestScore = corners[1], -math.huge
+
+	for _, pt in ipairs(corners) do
+
+		local score = (Vector3.new(pt.X, hrpPos.Y, pt.Z) - hrpPos).Magnitude * 0.6 + (Vector3.new(pt.X, ballPos.Y, pt.Z) - ballPos).Magnitude * 0.4
+
+		if score > bestScore then bestScore = score; best = pt end
+
+	end
+
+	return best
+
+end
+
+
+
+-- Open-source VBL input/remote helpers
+
+local lastHitInput = 0
+
+local function triggerHitInput(actionName)
+
+	local now = os.clock()
+
+	if not FLAGS.autoHitInput or (now - lastHitInput < 0.22) then return end
+
+	lastHitInput = now
+
+	pcall(function()
+
+		if VirtualInputManager then
+
+			VirtualInputManager:SendMouseButtonEvent(500, 500, 0, true, game, 0)
+
+			task.delay(0.03, function()
+
+				pcall(function() VirtualInputManager:SendMouseButtonEvent(500, 500, 0, false, game, 0) end)
+
+			end)
+
+		end
+
+	end)
+
+	pcall(function()
+
+		for _, obj in ipairs(ReplicatedStorage:GetDescendants()) do
+
+			if obj:IsA("RemoteEvent") then
+
+				local n = obj.Name:lower()
+
+				if n:find(actionName, 1, true) or n:find("hit", 1, true) or n:find("spike", 1, true) then
+
+					obj:FireServer()
+
+					break
+
+				end
+
+			end
+
+		end
+
+	end)
 
 end
 
@@ -1088,515 +1034,47 @@ end
 
 
 
-local tabButtons = {}
+-- Try WindUI first, fallback to Native SpaceGlass UI
 
-local pages = {}
+local WindUI
 
-local showKeyGate
+local windUrls = {
 
+	"https://github.com/Footagesus/WindUI/releases/latest/download/main.lua",
 
+	"https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua",
 
-local function setActiveTabStyle(name)
+}
 
-	for tName, btn in pairs(tabButtons) do
+for _, url in ipairs(windUrls) do
 
-		local isActive = (tName == name)
+	local okGet, body = pcall(function()
 
-		btn.BackgroundColor3 = isActive and Color3.fromRGB(82, 108, 245) or Color3.fromRGB(20, 26, 48)
+		if typeof(game.HttpGet) == "function" then
 
-		btn.TextColor3 = isActive and Color3.new(1, 1, 1) or Color3.fromRGB(190, 204, 240)
+			return game:HttpGet(url)
 
-	end
+		elseif typeof(request) == "function" then
 
-end
-
-
-
-local function makeTabBtn(name, builder)
-
-	local b = Instance.new("TextButton")
-
-	b.Size = UDim2.fromOffset(92, 30)
-
-	b.BackgroundColor3 = Color3.fromRGB(20, 26, 48)
-
-	b.TextColor3 = Color3.fromRGB(190, 204, 240)
-
-	b.Font = Enum.Font.GothamBold
-
-	b.TextSize = 12
-
-	b.Text = name
-
-	b.Parent = tabBar
-
-	makeCorner(b, 8)
-
-	tabButtons[name] = b
-
-	b.MouseButton1Click:Connect(function()
-
-		setActiveTabStyle(name)
-
-		clearScroll()
-
-		builder()
-
-	end)
-
-	table.insert(pages, { name = name, builder = builder })
-
-end
-
-
-
-local function showHubTabs()
-
-	tabBar.Visible = true
-
-	scroll.Size = UDim2.new(1, -24, 1, -102)
-
-	scroll.Position = UDim2.fromOffset(12, 92)
-
-	badge.Text = "UNLOCKED"
-
-	badge.BackgroundColor3 = Color3.fromRGB(26, 68, 52)
-
-	badge.TextColor3 = Color3.fromRGB(115, 235, 180)
-
-	pillDot.BackgroundColor3 = Color3.fromRGB(85, 225, 160)
-
-
-
-	for _, ch in ipairs(tabBar:GetChildren()) do
-
-		if ch:IsA("TextButton") then ch:Destroy() end
-
-	end
-
-	table.clear(tabButtons)
-
-	table.clear(pages)
-
-
-
-	makeTabBtn("Court", function()
-
-		addToggle("Corner Spike", "cornerSpike")
-
-		addToggle("Auto Tilt (Curve + Spin)", "autoTilt")
-
-		addToggle("Max Serve", "maxServe")
-
-		addToggle("Auto Aim Serve", "autoAimServe")
-
-		addToggle("Auto Jump Spike", "autoJumpSpike")
-
-		addToggle("Auto Receive", "autoReceive")
-
-		addToggle("Auto Block", "autoBlock")
-
-		addToggle("Auto Set", "autoSet")
-
-		addToggle("Auto Dive", "autoDive")
-
-		addToggle("Auto Court Pos", "autoCourtPos")
-
-		addToggle("Auto Corner", "autoCorner")
-
-		addToggle("TSH / Hinto Bar Lock", "tshLock")
-
-		addToggle("Speed / Jump Boost", "speedJumpBoost")
-
-	end)
-
-
-
-	makeTabBtn("Visuals", function()
-
-		addToggle("Ball Hitbox", "hitbox", function(v) if not v then restoreBalls() end end)
-
-		addToggle("Ball ESP", "ballESP", function(v) if not v then clearBallESP() end end)
-
-		addToggle("Ball Tracer Beam", "ballTracer", function(v) if not v then clearTracer() end end)
-
-		addToggle("Trajectory Arc", "arcPred", function(v) if not v then clearPred() end end)
-
-		addToggle("Court Bounds Viz", "courtViz", function(v) if not v then clearCourtViz() end end)
-
-		addToggle("Camera FOV Boost", "fovBoost")
-
-		addToggle("Potato Textures (FPS)", "potatoTextures", function(v) applyPotatoTextures(v) end)
-
-		addToggle("Anti-AFK", "antiAFK")
-
-	end)
-
-
-
-	makeTabBtn("Spins", function()
-
-		addToggle("Auto Style", "styleAuto")
-
-		addToggle("Auto Ability", "abilityAuto")
-
-		addAction("Scan VBL Remotes", function()
-
-			local c = scanVBLRemotes()
-
-			notify("Remotes", "Found " .. tostring(c) .. " VBL remotes")
-
-		end)
-
-	end)
-
-
-
-	makeTabBtn("System", function()
-
-		addAction("Save Config", function() saveConfig(); notify("GEN HUB v24", "Config saved") end)
-
-		addAction("Reset Saved Key", function()
-
-			safeDeleteFile(KEY_FILE)
-
-			unlocked = false
-
-			showKeyGate()
-
-			notify("Key System", "Saved key cleared")
-
-		end)
-
-		addAction("Rejoin Server", function()
-
-			pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer) end)
-
-		end)
-
-		addAction("Hide UI (or press M)", function()
-
-			windowVisible = false
-
-			main.Visible = false
-
-		end)
-
-	end)
-
-
-
-	setActiveTabStyle(pages[1].name)
-
-	clearScroll()
-
-	pages[1].builder()
-
-end
-
-
-
-showKeyGate = function()
-
-	tabBar.Visible = false
-
-	scroll.Size = UDim2.new(1, -24, 1, -60)
-
-	scroll.Position = UDim2.fromOffset(12, 52)
-
-	badge.Text = "KEY REQ"
-
-	badge.BackgroundColor3 = Color3.fromRGB(68, 48, 22)
-
-	badge.TextColor3 = Color3.fromRGB(255, 205, 115)
-
-	pillDot.BackgroundColor3 = Color3.fromRGB(255, 195, 80)
-
-
-
-	clearScroll()
-
-
-
-	local card = Instance.new("Frame")
-
-	card.Size = UDim2.new(1, 0, 0, 236)
-
-	card.BackgroundColor3 = Color3.fromRGB(16, 20, 40)
-
-	card.BorderSizePixel = 0
-
-	card.Parent = scroll
-
-	makeCorner(card, 12)
-
-	makeStroke(card, Color3.fromRGB(100, 125, 220), 1, 0.4)
-
-
-
-	local kTitle = Instance.new("TextLabel")
-
-	kTitle.Size = UDim2.new(1, -28, 0, 26)
-
-	kTitle.Position = UDim2.fromOffset(14, 14)
-
-	kTitle.BackgroundTransparency = 1
-
-	kTitle.Text = "Key Verification"
-
-	kTitle.TextColor3 = Color3.fromRGB(238, 242, 255)
-
-	kTitle.Font = Enum.Font.GothamBold
-
-	kTitle.TextSize = 16
-
-	kTitle.TextXAlignment = Enum.TextXAlignment.Left
-
-	kTitle.Parent = card
-
-
-
-	local kSub = Instance.new("TextLabel")
-
-	kSub.Size = UDim2.new(1, -28, 0, 18)
-
-	kSub.Position = UDim2.fromOffset(14, 40)
-
-	kSub.BackgroundTransparency = 1
-
-	kSub.Text = "Enter your key below to unlock GEN HUB v24."
-
-	kSub.TextColor3 = Color3.fromRGB(150, 165, 205)
-
-	kSub.Font = Enum.Font.Gotham
-
-	kSub.TextSize = 12
-
-	kSub.TextXAlignment = Enum.TextXAlignment.Left
-
-	kSub.Parent = card
-
-
-
-	local box = Instance.new("TextBox")
-
-	box.Size = UDim2.new(1, -28, 0, 40)
-
-	box.Position = UDim2.fromOffset(14, 70)
-
-	box.PlaceholderText = "Paste key here (e.g. " .. VALID_KEY .. ")"
-
-	box.PlaceholderColor3 = Color3.fromRGB(115, 130, 170)
-
-	box.Text = ""
-
-	box.ClearTextOnFocus = false
-
-	box.BackgroundColor3 = Color3.fromRGB(10, 13, 28)
-
-	box.TextColor3 = Color3.fromRGB(240, 245, 255)
-
-	box.Font = Enum.Font.GothamMedium
-
-	box.TextSize = 14
-
-	box.Parent = card
-
-	makeCorner(box, 9)
-
-	local boxStroke = makeStroke(box, Color3.fromRGB(90, 115, 200), 1, 0.35)
-
-
-
-	local statusLbl = Instance.new("TextLabel")
-
-	statusLbl.Size = UDim2.new(1, -28, 0, 18)
-
-	statusLbl.Position = UDim2.fromOffset(14, 116)
-
-	statusLbl.BackgroundTransparency = 1
-
-	statusLbl.Text = "Saved key file: " .. KEY_FILE
-
-	statusLbl.TextColor3 = Color3.fromRGB(130, 145, 185)
-
-	statusLbl.Font = Enum.Font.Gotham
-
-	statusLbl.TextSize = 11
-
-	statusLbl.TextXAlignment = Enum.TextXAlignment.Left
-
-	statusLbl.Parent = card
-
-
-
-	local function tryUnlock()
-
-		local raw = normalizeKey(box.Text)
-
-		if isKeyValid(raw) then
-
-			unlocked = true
-
-			safeWriteFile(KEY_FILE, raw)
-
-			showHubTabs()
-
-			notify("GEN HUB v24", "Unlocked!")
-
-		else
-
-			statusLbl.Text = "Invalid key — try GENHUB-V24, GENHUB-V23, or GENHUB-ONTOP"
-
-			statusLbl.TextColor3 = Color3.fromRGB(255, 105, 125)
-
-			boxStroke.Color = Color3.fromRGB(255, 95, 115)
+			return request({ Url = url, Method = "GET" }).Body
 
 		end
 
-	end
-
-
-
-	box.FocusLost:Connect(function(enterPressed)
-
-		if enterPressed then tryUnlock() end
-
 	end)
 
+	if okGet and type(body) == "string" and #body > 200 then
 
+		local fn = loadstring(body)
 
-	local unlockBtn = Instance.new("TextButton")
+		if fn then
 
-	unlockBtn.Size = UDim2.new(0.58, -18, 0, 38)
+			local okRun, mod = pcall(fn)
 
-	unlockBtn.Position = UDim2.fromOffset(14, 144)
+			if okRun and mod then
 
-	unlockBtn.BackgroundColor3 = Color3.fromRGB(82, 108, 245)
+				WindUI = mod
 
-	unlockBtn.TextColor3 = Color3.new(1, 1, 1)
-
-	unlockBtn.Font = Enum.Font.GothamBold
-
-	unlockBtn.TextSize = 13
-
-	unlockBtn.Text = "Unlock Hub"
-
-	unlockBtn.Parent = card
-
-	makeCorner(unlockBtn, 9)
-
-	unlockBtn.MouseButton1Click:Connect(tryUnlock)
-
-
-
-	local fillBtn = Instance.new("TextButton")
-
-	fillBtn.Size = UDim2.new(0.42, -14, 0, 38)
-
-	fillBtn.Position = UDim2.new(0.58, 0, 0, 144)
-
-	fillBtn.BackgroundColor3 = Color3.fromRGB(28, 36, 68)
-
-	fillBtn.TextColor3 = Color3.fromRGB(190, 208, 255)
-
-	fillBtn.Font = Enum.Font.GothamBold
-
-	fillBtn.TextSize = 12
-
-	fillBtn.Text = "Auto-Fill & Copy"
-
-	fillBtn.Parent = card
-
-	makeCorner(fillBtn, 9)
-
-	makeStroke(fillBtn, Color3.fromRGB(95, 120, 210), 1, 0.45)
-
-	fillBtn.MouseButton1Click:Connect(function()
-
-		box.Text = VALID_KEY
-
-		if typeof(setclipboard) == "function" then pcall(setclipboard, VALID_KEY) end
-
-		statusLbl.Text = "Filled " .. VALID_KEY .. " — click Unlock Hub"
-
-		statusLbl.TextColor3 = Color3.fromRGB(155, 195, 255)
-
-	end)
-
-
-
-	local foot = Instance.new("TextLabel")
-
-	foot.Size = UDim2.new(1, -28, 0, 18)
-
-	foot.Position = UDim2.fromOffset(14, 198)
-
-	foot.BackgroundTransparency = 1
-
-	foot.Text = "Keys: GENHUB-V24 / GENHUB-V23 / GENHUB-ONTOP  •  Toggle: M"
-
-	foot.TextColor3 = Color3.fromRGB(115, 130, 168)
-
-	foot.Font = Enum.Font.Gotham
-
-	foot.TextSize = 11
-
-	foot.TextXAlignment = Enum.TextXAlignment.Left
-
-	foot.Parent = card
-
-end
-
-
-
-pill.MouseButton1Click:Connect(function()
-
-	windowVisible = not windowVisible
-
-	main.Visible = windowVisible
-
-end)
-
-
-
-if unlocked then
-
-	showHubTabs()
-
-else
-
-	showKeyGate()
-
-end
-
-
-
--- Court / Ball loops
-
-local courtCache = { expires = 0, center = Vector3.zero, halfX = 18, halfZ = 36, netAxis = "Z", netPos = 0 }
-
-local function getCourtBounds(now)
-
-	if now < courtCache.expires then return courtCache end
-
-	courtCache.expires = now + 8.0
-
-	local netPart, floorPart
-
-	for _, obj in ipairs(workspace:GetDescendants()) do
-
-		if obj:IsA("BasePart") then
-
-			local n = obj.Name:lower()
-
-			if not netPart and (n == "net" or n:find("volleyballnet", 1, true) or n:find("centernet", 1, true)) then
-
-				netPart = obj
-
-			elseif not floorPart and (n == "court" or n == "field" or n:find("courtfloor", 1, true) or n:find("playingarea", 1, true)) then
-
-				if obj.Size.X > 15 and obj.Size.Z > 15 then floorPart = obj end
+				break
 
 			end
 
@@ -1604,177 +1082,685 @@ local function getCourtBounds(now)
 
 	end
 
-	if floorPart then
+end
 
-		courtCache.center = floorPart.Position
 
-		courtCache.halfX = math.max(10, floorPart.Size.X * 0.5)
 
-		courtCache.halfZ = math.max(18, floorPart.Size.Z * 0.5)
+local usingWindUI = false
 
-	elseif netPart then
+local Window, sg, main
 
-		courtCache.center = netPart.Position
 
-		courtCache.halfX = math.max(14, netPart.Size.X * 0.5)
 
-		courtCache.halfZ = 36
+local function buildTabsInto(addToggle, addAction, addSlider, addDropdown, makeTab)
 
-	end
+	local court = makeTab("Court", "zap")
 
-	if netPart then
+	addToggle(court, "Corner Spike", "cornerSpike")
 
-		if netPart.Size.X >= netPart.Size.Z then
+	addToggle(court, "Auto Tilt (Curve + Spin)", "autoTilt")
 
-			courtCache.netAxis = "Z"; courtCache.netPos = netPart.Position.Z
+	addSlider(court, "Spike Power", "spikePower", 60, 220, 5)
 
-		else
+	addDropdown(court, "Tilt Angle", { "Auto", "Cross", "Line", "Left", "Right" }, function(val) FLAGS.tiltMode = tostring(val) end)
 
-			courtCache.netAxis = "X"; courtCache.netPos = netPart.Position.X
+	addToggle(court, "Max Serve", "maxServe")
+
+	addSlider(court, "Serve Power", "servePower", 20, 150, 5)
+
+	addToggle(court, "Auto Aim Serve", "autoAimServe")
+
+	addToggle(court, "Auto Jump Spike", "autoJumpSpike")
+
+	addToggle(court, "Auto Receive", "autoReceive")
+
+	addToggle(court, "Auto Block", "autoBlock")
+
+	addToggle(court, "Auto Set", "autoSet")
+
+	addToggle(court, "Auto Dive", "autoDive")
+
+	addToggle(court, "Auto Court Pos", "autoCourtPos")
+
+	addToggle(court, "Auto Corner", "autoCorner")
+
+	addToggle(court, "Auto Hit Input (M1/Remote)", "autoHitInput")
+
+	addToggle(court, "TSH / Hinto Bar Lock", "tshLock")
+
+	addToggle(court, "Speed / Jump Boost", "speedJumpBoost")
+
+
+
+	local vis = makeTab("Visuals", "eye")
+
+	addToggle(vis, "Ball Hitbox", "hitbox", function(v) if not v then restoreBalls() end end)
+
+	addSlider(vis, "Hitbox Size", "ballSize", 4, 20, 1)
+
+	addSlider(vis, "Hitbox Transparency", "hbTransp", 0, 0.95, 0.05)
+
+	addDropdown(vis, "Hitbox Color", { "Nebula Blue", "Supernova Red", "Aurora Mint", "Solar Gold", "Void Violet", "Ion Cyan" }, function(val)
+
+		for i, entry in ipairs(HB_COLORS) do
+
+			if entry.Name == val then FLAGS.hbColorIdx = i; break end
 
 		end
 
-	else
+	end)
 
-		courtCache.netAxis = "Z"; courtCache.netPos = courtCache.center.Z
+	addToggle(vis, "Ball ESP", "ballESP", function(v) if not v then clearBallESP() end end)
 
-	end
+	addToggle(vis, "Ball Tracer Beam", "ballTracer", function(v) if not v then clearTracer() end end)
 
-	return courtCache
+	addToggle(vis, "Trajectory Arc", "arcPred", function(v) if not v then clearPred() end end)
+
+	addToggle(vis, "Court Bounds Viz", "courtViz", function(v) if not v then clearCourtViz() end end)
+
+	addToggle(vis, "Camera FOV Boost", "fovBoost")
+
+	addToggle(vis, "Potato Textures (FPS)", "potatoTextures", function(v) applyPotatoTextures(v) end)
+
+	addToggle(vis, "Anti-AFK", "antiAFK")
+
+
+
+	local spins = makeTab("Spins", "rotate-cw")
+
+	addToggle(spins, "Auto Style", "styleAuto")
+
+	addToggle(spins, "Auto Ability", "abilityAuto")
+
+	addAction(spins, "Scan VBL Remotes", function()
+
+		notify("Remotes", "Found " .. tostring(scanVBLRemotes()) .. " VBL remotes")
+
+	end)
+
+
+
+	local sys = makeTab("System", "settings")
+
+	addAction(sys, "Save Config", function() saveConfig(); notify("GEN HUB v24", "Config saved") end)
+
+	addAction(sys, "Reset Saved Key", function()
+
+		safeDeleteFile(KEY_FILE)
+
+		unlocked = false
+
+		notify("Key System", "Saved key cleared")
+
+	end)
+
+	addAction(sys, "Rejoin Server", function()
+
+		pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer) end)
+
+	end)
 
 end
 
 
 
-local function getNearestBall()
+if WindUI and WindUI.CreateWindow then
 
-	local _, _, hrp = getCharParts()
+	pcall(function()
 
-	if not hrp then return nil, math.huge end
+		if WindUI.AddTheme then
 
-	local best, bestDist = nil, math.huge
+			WindUI:AddTheme({
 
-	for i = #cachedBalls, 1, -1 do
+				Name = "SpaceGlass",
 
-		local obj = cachedBalls[i]
+				Accent = Color3.fromRGB(115, 130, 255),
 
-		if not obj or not obj.Parent then
+				Dialog = Color3.fromRGB(10, 13, 28),
 
-			table.remove(cachedBalls, i)
+				Outline = Color3.fromRGB(130, 165, 255),
 
-		else
+				Text = Color3.fromRGB(232, 238, 255),
 
-			local d = (obj.Position - hrp.Position).Magnitude
+				Placeholder = Color3.fromRGB(130, 145, 185),
 
-			if d < bestDist then bestDist = d; best = obj end
+				Background = Color3.fromRGB(8, 10, 22),
+
+				Button = Color3.fromRGB(26, 32, 62),
+
+				Icon = Color3.fromRGB(155, 185, 255),
+
+			})
 
 		end
 
-	end
+		Window = WindUI:CreateWindow({
 
-	return best, bestDist
+			Title = "GEN HUB v24 • VBL",
+
+			Author = "Genhq",
+
+			Folder = "GenHub_VBL",
+
+			Transparent = true,
+
+			Theme = "SpaceGlass",
+
+		})
+
+	end)
+
+	if Window then
+
+		usingWindUI = true
+
+		local function makeTab(title, icon)
+
+			local okT, t = pcall(function() return Window:Tab({ Title = title, Icon = icon }) end)
+
+			return (okT and t) or Window:Tab({ Title = title })
+
+		end
+
+		if not unlocked then
+
+			local keyTab = makeTab("Key", "key")
+
+			local entered = ""
+
+			keyTab:Input({
+
+				Title = "Enter Key (GENHUB-V24)",
+
+				Placeholder = VALID_KEY,
+
+				Callback = function(v) entered = tostring(v or "") end,
+
+			})
+
+			keyTab:Button({
+
+				Title = "Unlock Hub",
+
+				Callback = function()
+
+					local clean = normalizeKey(entered)
+
+					if isKeyValid(clean) then
+
+						unlocked = true
+
+						safeWriteFile(KEY_FILE, clean)
+
+						notify("GEN HUB v24", "Unlocked!")
+
+					else
+
+						notify("Invalid Key", "Use GENHUB-V24, GENHUB-V23, or GENHUB-ONTOP")
+
+					end
+
+				end,
+
+			})
+
+		end
+
+		buildTabsInto(
+
+			function(tab, label, key, cb)
+
+				tab:Toggle({ Title = label, Value = FLAGS[key], Callback = function(v) FLAGS[key] = v; if cb then pcall(cb, v) end end })
+
+			end,
+
+			function(tab, label, cb)
+
+				tab:Button({ Title = label, Callback = cb })
+
+			end,
+
+			function(tab, label, key, minV, maxV, step)
+
+				tab:Slider({ Title = label, Step = step, Value = { Min = minV, Max = maxV, Default = FLAGS[key] }, Callback = function(v) FLAGS[key] = v end })
+
+			end,
+
+			function(tab, label, values, cb)
+
+				tab:Dropdown({ Title = label, Values = values, Value = values[1], Callback = cb })
+
+			end,
+
+			makeTab
+
+		)
+
+	end
 
 end
 
 
 
-local function updateBalls()
+if not usingWindUI then
 
-	if not FLAGS.hitbox then return end
+	sg = Instance.new("ScreenGui")
 
-	local sz = Vector3.new(FLAGS.ballSize, FLAGS.ballSize, FLAGS.ballSize)
+	sg.Name = "GenHub_V24_UI"
 
-	local col = (HB_COLORS[FLAGS.hbColorIdx] or HB_COLORS[1]).Color
+	sg.ResetOnSpawn = false
 
-	for _, obj in ipairs(cachedBalls) do
+	sg.DisplayOrder = 999999
 
-		if obj and obj.Parent then
+	sg.IgnoreGuiInset = true
 
-			if not hbOriginals[obj] then
+	sg.Parent = guiParent
 
-				hbOriginals[obj] = { Size = obj.Size, Transparency = obj.Transparency, Color = obj.Color }
 
-			end
 
-			pcall(function()
+	local pill = Instance.new("TextButton")
 
-				obj.Size = sz
+	pill.Size = UDim2.fromOffset(108, 36)
 
-				obj.Color = col
+	pill.Position = UDim2.new(0, 16, 0.5, -18)
 
-				obj.Transparency = FLAGS.hbTransp
+	pill.BackgroundColor3 = Color3.fromRGB(16, 21, 44)
+
+	pill.TextColor3 = Color3.fromRGB(228, 236, 255)
+
+	pill.Font = Enum.Font.GothamBold
+
+	pill.TextSize = 12
+
+	pill.Text = "GEN v24"
+
+	pill.Parent = sg
+
+	Instance.new("UICorner", pill).CornerRadius = UDim.new(0, 18)
+
+
+
+	main = Instance.new("Frame")
+
+	main.Size = UDim2.fromOffset(500, 368)
+
+	main.Position = UDim2.new(0.5, -250, 0.5, -184)
+
+	main.BackgroundColor3 = Color3.fromRGB(9, 12, 26)
+
+	main.Parent = sg
+
+	Instance.new("UICorner", main).CornerRadius = UDim.new(0, 14)
+
+
+
+	local top = Instance.new("TextLabel")
+
+	top.Size = UDim2.new(1, -20, 0, 38)
+
+	top.Position = UDim2.fromOffset(12, 4)
+
+	top.BackgroundTransparency = 1
+
+	top.Text = "GEN HUB v24 • VBL (Native Fallback)"
+
+	top.TextColor3 = Color3.fromRGB(238, 242, 255)
+
+	top.Font = Enum.Font.GothamBold
+
+	top.TextSize = 15
+
+	top.TextXAlignment = Enum.TextXAlignment.Left
+
+	top.Parent = main
+
+
+
+	local tabBar = Instance.new("Frame")
+
+	tabBar.Size = UDim2.new(1, -24, 0, 30)
+
+	tabBar.Position = UDim2.fromOffset(12, 46)
+
+	tabBar.BackgroundTransparency = 1
+
+	tabBar.Parent = main
+
+	local tl = Instance.new("UIListLayout", tabBar)
+
+	tl.FillDirection = Enum.FillDirection.Horizontal
+
+	tl.Padding = UDim.new(0, 6)
+
+
+
+	local scroll = Instance.new("ScrollingFrame")
+
+	scroll.Size = UDim2.new(1, -24, 1, -92)
+
+	scroll.Position = UDim2.fromOffset(12, 82)
+
+	scroll.BackgroundTransparency = 1
+
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+	scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+
+	scroll.Parent = main
+
+	local ll = Instance.new("UIListLayout", scroll)
+
+	ll.Padding = UDim.new(0, 6)
+
+
+
+	local pages = {}
+
+	local function clearScroll()
+
+		for _, c in ipairs(scroll:GetChildren()) do
+
+			if c:IsA("GuiObject") then c:Destroy() end
+
+		end
+
+	end
+
+
+
+	local function buildTabs()
+
+		for _, c in ipairs(tabBar:GetChildren()) do
+
+			if c:IsA("TextButton") then c:Destroy() end
+
+		end
+
+		table.clear(pages)
+
+
+
+		local function makeTab(title)
+
+			local items = {}
+
+			local b = Instance.new("TextButton")
+
+			b.Size = UDim2.fromOffset(92, 28)
+
+			b.BackgroundColor3 = Color3.fromRGB(24, 30, 56)
+
+			b.TextColor3 = Color3.fromRGB(220, 230, 255)
+
+			b.Font = Enum.Font.GothamBold
+
+			b.TextSize = 12
+
+			b.Text = title
+
+			b.Parent = tabBar
+
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+
+			b.MouseButton1Click:Connect(function()
+
+				clearScroll()
+
+				for _, fn in ipairs(items) do fn() end
 
 			end)
 
-		end
+			table.insert(pages, items)
 
-	end
-
-end
-
-
-
-local function updateBallESP()
-
-	if not FLAGS.ballESP then clearBallESP(); return end
-
-	local _, _, hrp = getCharParts()
-
-	for _, obj in ipairs(cachedBalls) do
-
-		if obj and obj.Parent then
-
-			local bb = espCache[obj]
-
-			if not bb or not bb.Parent then
-
-				bb = Instance.new("BillboardGui")
-
-				bb.Name = "GenHub_BallESP"
-
-				bb.Size = UDim2.fromOffset(92, 20)
-
-				bb.StudsOffset = Vector3.new(0, 3, 0)
-
-				bb.AlwaysOnTop = true
-
-				bb.Parent = obj
-
-				local lbl = Instance.new("TextLabel")
-
-				lbl.Name = "Label"
-
-				lbl.Size = UDim2.fromScale(1, 1)
-
-				lbl.BackgroundColor3 = Color3.fromRGB(16, 22, 36)
-
-				lbl.BackgroundTransparency = 0.25
-
-				lbl.TextColor3 = Color3.fromRGB(130, 215, 255)
-
-				lbl.Font = Enum.Font.GothamBold
-
-				lbl.TextSize = 11
-
-				lbl.Parent = bb
-
-				makeCorner(lbl, 6)
-
-				espCache[obj] = bb
-
-			end
-
-			local lbl = bb:FindFirstChild("Label")
-
-			if lbl and hrp then
-
-				lbl.Text = string.format("BALL %.0fm", (obj.Position - hrp.Position).Magnitude)
-
-			end
+			return items
 
 		end
 
+
+
+		buildTabsInto(
+
+			function(tab, label, key, cb)
+
+				table.insert(tab, function()
+
+					local btn = Instance.new("TextButton")
+
+					btn.Size = UDim2.new(1, -6, 0, 32)
+
+					btn.Font = Enum.Font.GothamSemibold
+
+					btn.TextSize = 13
+
+					btn.TextColor3 = Color3.new(1, 1, 1)
+
+					btn.Parent = scroll
+
+					Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+					local function ref()
+
+						btn.Text = label .. ": " .. (FLAGS[key] and "ON" or "OFF")
+
+						btn.BackgroundColor3 = FLAGS[key] and Color3.fromRGB(82, 108, 245) or Color3.fromRGB(24, 30, 54)
+
+					end
+
+					ref()
+
+					btn.MouseButton1Click:Connect(function()
+
+						FLAGS[key] = not FLAGS[key]
+
+						ref()
+
+						if cb then pcall(cb, FLAGS[key]) end
+
+					end)
+
+				end)
+
+			end,
+
+			function(tab, label, cb)
+
+				table.insert(tab, function()
+
+					local btn = Instance.new("TextButton")
+
+					btn.Size = UDim2.new(1, -6, 0, 32)
+
+					btn.BackgroundColor3 = Color3.fromRGB(34, 42, 74)
+
+					btn.TextColor3 = Color3.new(1, 1, 1)
+
+					btn.Font = Enum.Font.GothamBold
+
+					btn.TextSize = 13
+
+					btn.Text = label
+
+					btn.Parent = scroll
+
+					Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+					btn.MouseButton1Click:Connect(function() pcall(cb) end)
+
+				end)
+
+			end,
+
+			function(tab, label, key, minV, maxV, step)
+
+				table.insert(tab, function()
+
+					local btn = Instance.new("TextButton")
+
+					btn.Size = UDim2.new(1, -6, 0, 32)
+
+					btn.BackgroundColor3 = Color3.fromRGB(20, 26, 48)
+
+					btn.TextColor3 = Color3.new(1, 1, 1)
+
+					btn.Font = Enum.Font.GothamSemibold
+
+					btn.TextSize = 12
+
+					btn.Parent = scroll
+
+					Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+					local function ref() btn.Text = string.format("%s: %s (+)", label, tostring(FLAGS[key])) end
+
+					ref()
+
+					btn.MouseButton1Click:Connect(function()
+
+						local nv = FLAGS[key] + step
+
+						if nv > maxV then nv = minV end
+
+						FLAGS[key] = tonumber(string.format("%.2f", nv)) or nv
+
+						ref()
+
+					end)
+
+				end)
+
+			end,
+
+			function(tab, label, values, cb)
+
+				table.insert(tab, function()
+
+					local idx = 1
+
+					local btn = Instance.new("TextButton")
+
+					btn.Size = UDim2.new(1, -6, 0, 32)
+
+					btn.BackgroundColor3 = Color3.fromRGB(20, 26, 48)
+
+					btn.TextColor3 = Color3.new(1, 1, 1)
+
+					btn.Font = Enum.Font.GothamSemibold
+
+					btn.TextSize = 12
+
+					btn.Text = label .. ": " .. values[idx]
+
+					btn.Parent = scroll
+
+					Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+					btn.MouseButton1Click:Connect(function()
+
+						idx = (idx % #values) + 1
+
+						btn.Text = label .. ": " .. values[idx]
+
+						if cb then pcall(cb, values[idx]) end
+
+					end)
+
+				end)
+
+			end,
+
+			makeTab
+
+		)
+
+		clearScroll()
+
+		for _, fn in ipairs(pages[1] or {}) do fn() end
+
 	end
+
+
+
+	if unlocked then
+
+		buildTabs()
+
+	else
+
+		clearScroll()
+
+		local box = Instance.new("TextBox")
+
+		box.Size = UDim2.new(1, -6, 0, 38)
+
+		box.PlaceholderText = "Enter Key (" .. VALID_KEY .. ")"
+
+		box.Text = ""
+
+		box.BackgroundColor3 = Color3.fromRGB(20, 26, 48)
+
+		box.TextColor3 = Color3.new(1, 1, 1)
+
+		box.Font = Enum.Font.Gotham
+
+		box.TextSize = 14
+
+		box.Parent = scroll
+
+		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 8)
+
+
+
+		local btn = Instance.new("TextButton")
+
+		btn.Size = UDim2.new(1, -6, 0, 38)
+
+		btn.BackgroundColor3 = Color3.fromRGB(82, 108, 245)
+
+		btn.TextColor3 = Color3.new(1, 1, 1)
+
+		btn.Font = Enum.Font.GothamBold
+
+		btn.TextSize = 14
+
+		btn.Text = "Unlock Hub"
+
+		btn.Parent = scroll
+
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+		btn.MouseButton1Click:Connect(function()
+
+			local clean = normalizeKey(box.Text)
+
+			if isKeyValid(clean) then
+
+				unlocked = true
+
+				safeWriteFile(KEY_FILE, clean)
+
+				buildTabs()
+
+				notify("GEN HUB v24", "Unlocked!")
+
+			else
+
+				btn.Text = "Invalid Key (GENHUB-V24)"
+
+			end
+
+		end)
+
+	end
+
+
+
+	pill.MouseButton1Click:Connect(function()
+
+		windowVisible = not windowVisible
+
+		main.Visible = windowVisible
+
+	end)
 
 end
 
@@ -1800,7 +1786,15 @@ local keybindConn = UserInputService.InputBegan:Connect(function(input, gameProc
 
 		windowVisible = not windowVisible
 
-		main.Visible = windowVisible
+		if usingWindUI and Window and Window.Toggle then
+
+			pcall(function() Window:Toggle() end)
+
+		elseif main then
+
+			main.Visible = windowVisible
+
+		end
 
 	end
 
@@ -1808,7 +1802,7 @@ end)
 
 
 
-local lastScan, lastAfk = 0, 0
+local lastScan, lastSpike, lastAssist, lastAfk = 0, 0, 0, 0
 
 local hbConn = RunService.Heartbeat:Connect(function()
 
@@ -1826,9 +1820,137 @@ local hbConn = RunService.Heartbeat:Connect(function()
 
 
 
-	if FLAGS.hitbox then pcall(updateBalls) end
+	pcall(updateBalls)
 
-	if FLAGS.ballESP then pcall(updateBallESP) end
+	pcall(updateBallESP)
+
+
+
+	local nearest, nearestDist = nil, math.huge
+
+	for _, obj in ipairs(cachedBalls) do
+
+		if obj and obj.Parent then
+
+			local d = (obj.Position - hrp.Position).Magnitude
+
+			if d < nearestDist then nearestDist = d; nearest = obj end
+
+		end
+
+	end
+
+
+
+	if nearest then
+
+		pcall(updatePred, nearest)
+
+		pcall(updateTracer, hrp, nearest)
+
+
+
+		if FLAGS.autoJumpSpike and hum and nearest.Position.Y >= (hrp.Position.Y + FLAGS.jumpHeightOffset * 0.45) and nearestDist <= 18 then
+
+			pcall(function()
+
+				if hum:GetState() ~= Enum.HumanoidStateType.Jumping and hum:GetState() ~= Enum.HumanoidStateType.Freefall then
+
+					hum:ChangeState(Enum.HumanoidStateType.Jumping)
+
+				end
+
+			end)
+
+		end
+
+
+
+		if (FLAGS.cornerSpike or FLAGS.autoTilt) and nearestDist <= math.max(18, FLAGS.ballSize * 2) and (now - lastSpike >= 0.22) then
+
+			lastSpike = now
+
+			local corner = pickTiltCorner(nearest.Position, hrp.Position, now)
+
+			local delta = Vector3.new(corner.X - nearest.Position.X, 0, corner.Z - nearest.Position.Z)
+
+			local dir = (delta.Magnitude > 0.1) and delta.Unit or hrp.CFrame.LookVector
+
+			local curveAmt = FLAGS.autoTilt and (FLAGS.tiltCurve or 0.35) or 0
+
+			local perp = Vector3.new(-dir.Z, 0, dir.X) * (FLAGS.spikePower * curveAmt)
+
+			local vel = (dir * FLAGS.spikePower + perp) + Vector3.new(0, -30, 0)
+
+			pcall(function()
+
+				nearest.AssemblyLinearVelocity = vel
+
+				nearest.Velocity = vel
+
+			end)
+
+			triggerHitInput("spike")
+
+		elseif FLAGS.maxServe and nearestDist <= 14 and (now - lastAssist >= 0.35) then
+
+			lastAssist = now
+
+			local s = math.clamp(FLAGS.servePower / 100, 0.2, 1.5)
+
+			local flat = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z).Unit
+
+			pcall(function()
+
+				local v = flat * (115 * s) + Vector3.new(0, 72 * s, 0)
+
+				nearest.AssemblyLinearVelocity = v
+
+				nearest.Velocity = v
+
+			end)
+
+			triggerHitInput("serve")
+
+		elseif FLAGS.autoReceive and nearestDist <= 22 and nearest.AssemblyLinearVelocity.Y < 5 and (now - lastAssist >= 0.25) then
+
+			lastAssist = now
+
+			pcall(function()
+
+				if hum then hum:MoveTo(Vector3.new(nearest.Position.X, hrp.Position.Y, nearest.Position.Z)) end
+
+				nearest.AssemblyLinearVelocity = Vector3.new(0, 68, 0)
+
+				nearest.Velocity = nearest.AssemblyLinearVelocity
+
+			end)
+
+			triggerHitInput("receive")
+
+		elseif FLAGS.autoBlock and nearestDist <= 18 and (now - lastAssist >= 0.25) then
+
+			lastAssist = now
+
+			pcall(function()
+
+				if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+
+			end)
+
+			triggerHitInput("block")
+
+		end
+
+	else
+
+		clearPred()
+
+		clearTracer()
+
+	end
+
+
 
 	if FLAGS.fovBoost and workspace.CurrentCamera then
 
@@ -1928,10 +2050,18 @@ G.GENHUB_V24_CLEANUP = function()
 
 	pcall(clearCourtViz)
 
-	pcall(function() sg:Destroy() end)
+	if usingWindUI and Window and Window.Destroy then
+
+		pcall(function() Window:Destroy() end)
+
+	elseif sg then
+
+		pcall(function() sg:Destroy() end)
+
+	end
 
 end
 
 
 
-notify("GEN HUB v24", unlocked and "Loaded & unlocked!" or "Loaded — enter key to unlock")
+notify("GEN HUB v24", usingWindUI and "WindUI loaded!" or "Native fallback UI loaded!")
